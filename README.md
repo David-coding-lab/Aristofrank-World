@@ -1,8 +1,8 @@
-# Richworld
+# Aristofrank World
 
 **Where Brands Become Legends.**
 
-Richworld is a premium creative agency and artist management platform
+Aristofrank World is a premium creative agency and artist management platform
 focused on building iconic brands through branding, visual identity, media
 production, music production, promotions, and talent representation.
 
@@ -35,16 +35,26 @@ production, music production, promotions, and talent representation.
 
    Fill in `DATABASE_URL`, `DIRECT_URL`, `NEXT_PUBLIC_SITE_URL`, and the
    Resend/Google credentials you need. See `.env.example` for the Google redirect
-   URI and optional trusted-proxy setting.
+   URI and optional trusted-proxy setting. Next.js, `prisma.config.ts`, and
+   `prisma/seed.ts` all load `.env.local` automatically.
 
-3. **Apply the database migration**
+3. **Set up the demo database**
+
+   For a fresh, empty database (such as a new Supabase project), sync the schema
+   and seed the demo catalogue:
 
    ```bash
-   pnpm db:deploy
+   pnpm db:setup
    ```
 
-   For local development, `pnpm db:migrate` creates a new migration when the
-   schema changes.
+   This runs `prisma db push` followed by `prisma db seed`. The seed upserts the
+   curated demo content from `prisma/seed-data/` and can be re-run safely with
+   `pnpm seed`. `pnpm build` only generates Prisma Client and builds Next.js — it
+   never pushes schema changes or seeds data, so deployments cannot overwrite
+   existing database content.
+
+   For migration-managed environments, apply migrations with `pnpm db:deploy`;
+   `pnpm db:migrate` creates a new migration when the schema changes.
 
 4. **Start the dev server**
 
@@ -59,17 +69,20 @@ printed to the server console instead of being emailed.
 
 ## Available Scripts
 
-| Script             | Description                                          |
-| ------------------ | ---------------------------------------------------- |
-| `pnpm dev`         | Start the development server                         |
-| `pnpm build`       | Generate Prisma Client and create a production build |
-| `pnpm start`       | Start the production server                          |
-| `pnpm lint`        | Run ESLint                                           |
-| `pnpm typecheck`   | Generate Next.js route types and run `tsc`           |
-| `pnpm db:generate` | Generate Prisma Client                               |
-| `pnpm db:migrate`  | Create/apply a migration in development              |
-| `pnpm db:deploy`   | Apply pending migrations in production               |
-| `pnpm db:studio`   | Open Prisma Studio                                   |
+| Script             | Description                                                         |
+| ------------------ | ------------------------------------------------------------------- |
+| `pnpm dev`         | Start the development server                                        |
+| `pnpm build`       | Generate Prisma Client and create a production build (no DB writes) |
+| `pnpm start`       | Start the production server                                         |
+| `pnpm lint`        | Run ESLint                                                          |
+| `pnpm typecheck`   | Generate Next.js route types and run `tsc`                          |
+| `pnpm db:generate` | Generate Prisma Client                                              |
+| `pnpm db:push`     | Sync `prisma/schema.prisma` to the database without migrations      |
+| `pnpm db:setup`    | Push the schema, then run the idempotent demo seed                  |
+| `pnpm seed`        | Upsert demo content into an already-synced database                 |
+| `pnpm db:migrate`  | Create/apply a migration in development                             |
+| `pnpm db:deploy`   | Apply pending migrations (migration-managed environments)           |
+| `pnpm db:studio`   | Open Prisma Studio                                                  |
 
 ## Auth Flow
 
@@ -114,11 +127,31 @@ lib/
   prisma.ts               # Prisma client singleton
   env.ts                  # Server-side environment configuration
 prisma/
-  schema.prisma           # Auth models
+  schema.prisma           # Auth, content, and inquiry models
   migrations/             # PostgreSQL migrations
+  seed.ts                 # Idempotent demo content upsert
+  seed-data/              # Typed demo artists, music, events, media, videos, services
+prisma.config.ts          # Loads .env.local/.env for Prisma CLI and seed
 types/                    # Shared TypeScript types
-proxy.ts                  # Route protection (public vs protected)
+proxy.ts                 # Route protection (public vs protected)
 ```
+
+## Demo Content & Credits
+
+The seed populates a client-demo dataset: 8 fictional artists, 10 music tracks,
+6 testimonials, 7 future events, 9 editorial media links, 6 showcase videos, and
+4 service rows. Artist, client, and event names are illustrative. `/services`,
+`/about-us`, `/promotions`, and `/creative-design` stay code-managed; the seeded
+service rows keep the database aligned for future CMS use.
+
+- Artist and cover photography: [Unsplash](https://unsplash.com/license)
+- Demo instrumentals: [SoundHelix](https://www.soundhelix.com/audio-examples)
+  examples by T. Schürger
+- Showcase videos and thumbnails: [Mixkit](https://mixkit.co/license/#videoFree)
+  free stock video license
+- Editorial links and headlines: original publishers (Billboard, The Guardian,
+  Harvard Business Review, Rolling Stone, OkayAfrica); each card opens the source
+  article.
 
 ## Brand
 

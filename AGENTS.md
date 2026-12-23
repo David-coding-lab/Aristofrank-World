@@ -1,8 +1,11 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
 <!-- END:nextjs-agent-rules -->
 
 # AGENTS.md
@@ -111,7 +114,7 @@ is **not done** until every applicable item in this section is satisfied.
   and brand detail pages. Use the static `metadata` export only for truly static pages.
 - Every page exports a `title`, `description`, `openGraph`, and `twitter` block.
   Never leave these as defaults or empty.
-- Titles follow the pattern: `"<Entity Name> — Richworld"`. Keep under 60 characters.
+- Titles follow the pattern: `"<Entity Name> — Aristofrank World"`. Keep under 60 characters.
 - Descriptions are unique per page, written for the user, 120–155 characters.
   They are not tag dumps.
 - `openGraph.images` must include at least one image with explicit `width`, `height`,
@@ -124,7 +127,7 @@ is **not done** until every applicable item in this section is satisfied.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const artist = await getArtist(params.slug);
   return {
-    title: `${artist.name} — Richworld`,
+    title: `${artist.name} — Aristofrank World`,
     description: artist.seoDescription ?? artist.bio,
     alternates: { canonical: `/artists/${artist.slug}` },
     openGraph: {
@@ -388,3 +391,11 @@ Never ship a component that only works at one viewport size.
 - Run a quick mental pass at sm / md / lg before calling a component done.
 
 - Comments should be professional not like your teaching
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

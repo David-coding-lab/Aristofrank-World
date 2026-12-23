@@ -1,37 +1,51 @@
 'use client';
 
-import { useState } from 'react';
-import TrackList, { type Track } from '@/components/features/music-production/TrackList';
-import MusicPlayer from '@/components/features/music-production/MusicPlayer';
-import type { MusicSummary } from '@/lib/content/types';
+import { useEffect } from 'react';
+import TrackList from '@/components/features/music-production/TrackList';
+import { useMusicPlayer } from '@/components/features/music-production/MusicPlayerContext';
+import type { PlayerTrack } from '@/components/features/music-production/types';
 
 interface RecentProjectsProps {
-  tracks: MusicSummary[];
+  tracks: PlayerTrack[];
 }
 
 export default function RecentProjects({ tracks }: RecentProjectsProps) {
-  const [currentTrack, setCurrentTrack] = useState<Track | null>(null);
+  const { currentTrack, setQueue, playTrack } = useMusicPlayer();
 
-  const playerTracks: Track[] = tracks.map((t) => ({
-    id: t.id,
-    title: t.title,
-    artist: 'Artist',
-    cover: t.coverImage,
-    duration: t.duration,
-  }));
+  // Hand this page's tracks to the app-wide player so next/previous follow the
+  // visible list while audio keeps playing across navigation.
+  useEffect(() => {
+    setQueue(tracks);
+  }, [setQueue, tracks]);
 
-  if (playerTracks.length === 0) {
+  if (tracks.length === 0) {
     return (
-      <div className="mx-auto max-w-6xl px-4 pb-10 text-sm text-sand">
+      <p className="font-['Open_Sans'] text-sm text-sand sm:text-base">
         No tracks have been published yet.
-      </div>
+      </p>
     );
   }
 
   return (
-    <div className="mx-auto max-w-6xl mb-20">
-      <MusicPlayer track={currentTrack} progress={0} onClose={() => setCurrentTrack(null)} />
-      <TrackList tracks={playerTracks} onSelectTrack={setCurrentTrack} />
+    <div className="w-full">
+      <TrackList
+        tracks={tracks}
+        activeTrackId={currentTrack?.id ?? null}
+        onSelectTrack={(track) => playTrack(track.id)}
+      />
+
+      <p className="mt-8 text-center font-['Open_Sans'] text-xs leading-relaxed text-sand/70">
+        Demo instrumentals courtesy of{' '}
+        <a
+          href="https://www.soundhelix.com/audio-examples"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline decoration-sand/40 underline-offset-2 transition hover:text-accent"
+        >
+          SoundHelix
+        </a>{' '}
+        and T. Sch&uuml;rger.
+      </p>
     </div>
   );
 }

@@ -1,39 +1,57 @@
 import 'server-only';
 
+import type { Prisma } from '@prisma/client';
 import { isDatabaseConfigured, prisma } from '@/lib/prisma';
 import type { MusicSummary } from './types';
 
-export async function getMusic(limit?: number): Promise<MusicSummary[]> {
-  if (!isDatabaseConfigured) return [];
+const musicSelect = {
+  id: true,
+  title: true,
+  description: true,
+  audioUrl: true,
+  coverImage: true,
+  artistProfileUrl: true,
+  duration: true,
+} as const satisfies Prisma.MusicSelect;
 
-  return prisma.music.findMany({
-    orderBy: [{ createdAt: 'asc' }],
-    ...(limit ? { take: limit } : {}),
-    select: {
-      id: true,
-      title: true,
-      description: true,
-      audioUrl: true,
-      coverImage: true,
-      artistProfileUrl: true,
-      duration: true,
-    },
-  });
+type MusicRow = Prisma.MusicGetPayload<{ select: typeof musicSelect }>;
+
+interface MusicQueryOptions {
+  limit?: number;
+  artistProfileUrl?: string;
 }
 
-export async function getMusicById(id: string): Promise<MusicSummary | null> {
-  if (!isDatabaseConfigured) return null;
+const FALLBACK_ARTIST_NAME = 'Aristofrank World';
 
-  return prisma.music.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      title: true,
-      description: true,
-      audioUrl: true,
-      coverImage: true,
-      artistProfileUrl: true,
-      duration: true,
-    },
+async function withArtistNames(rows: MusicRow[]): Promise<MusicSummary[]> {
+  if (rows.length === 0) return [];
+
+  const profileUrls = [...new Set(rows.map((row) => row.artistProfileUrl))];
+  const artists = await prisma.artist.findMany({
+    where: { profileUrl: { in: profileUrls } },
+    select: { profileUrl: true, name: true },
   });
+  const namesByProfileUrl = new Map(artists.map((artist) => [artist.profileUrl, artist.name]));
+
+  return rows.map((row) => ({
+    ...row,
+    artistName: namesByProfileUrl.get(row.artistProfileUrl) ?? FALLBACK_ARTIST_NAME,
+  }));
+}
+
+/**
+ * Returns published tracks in catalogue order. Pass `artistProfileUrl` to scope
+ * the query to one artist, or `limit` for featured banners.
+ */
+export async function getMusic(options: MusicQueryOptions = {}): Promise<MusicSummary[]> {
+  if (!isDatabaseConfigured) return [];
+
+  const rows = await prisma.music.findMany({
+    where: options.artistProfileUrl ? { artistProfileUrl: options.artistProfileUrl } : undefined,
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    ...(options.limit ? { take: options.limit } : {}),
+    select: musicSelect,
+  });
+
+  return withArtistNames(rows);
 }

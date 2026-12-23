@@ -45,7 +45,7 @@ export function ServicesSection() {
             >
               <Image
                 src={service.image}
-                alt={`${service.title} — Richworld`}
+                alt={`${service.title} — Aristofrank World`}
                 width={88}
                 height={86}
                 sizes="88px"

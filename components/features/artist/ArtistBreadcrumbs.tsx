@@ -3,11 +3,11 @@ import { siteUrl } from '@/lib/env';
 
 interface ArtistBreadcrumbsProps {
   artistName: string;
-  artistSlug: string;
+  profileUrl: string;
 }
 
 /** Visible breadcrumbs plus the matching BreadcrumbList structured data. */
-export function ArtistBreadcrumbs({ artistName, artistSlug }: ArtistBreadcrumbsProps) {
+export function ArtistBreadcrumbs({ artistName, profileUrl }: ArtistBreadcrumbsProps) {
   const base = siteUrl || 'http://localhost:3000';
   const schema = {
     '@context': 'https://schema.org',
@@ -29,7 +29,7 @@ export function ArtistBreadcrumbs({ artistName, artistSlug }: ArtistBreadcrumbsP
         '@type': 'ListItem',
         position: 3,
         name: artistName,
-        item: `${base}${artistSlug}`,
+        item: `${base}${profileUrl}`,
       },
     ],
   };

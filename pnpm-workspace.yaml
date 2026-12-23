@@ -1,6 +1,7 @@
 allowBuilds:
   '@prisma/client': true
   '@prisma/engines': true
+  esbuild: true
   prisma: true
   sharp: false
   unrs-resolver: false
@@ -8,3 +9,4 @@ minimumReleaseAgeExclude:
   - resend@6.35.0
 overrides:
   deepmerge-ts: 8.0.0
+nodeLinker: hoisted

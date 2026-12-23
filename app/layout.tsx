@@ -3,6 +3,7 @@ import { Playfair_Display, Open_Sans } from 'next/font/google';
 import 'material-symbols/outlined.css';
 import './globals.css';
 import { NavigationProgress } from '@/components/ui/NavigationProgress';
+import { MusicPlayerProvider } from '@/components/features/music-production/MusicPlayerProvider';
 import { siteUrl } from '@/lib/env';
 
 const playfair = Playfair_Display({
@@ -26,19 +27,19 @@ export function generateMetadata(): Metadata {
   return {
     metadataBase: siteUrl ? new URL(siteUrl) : undefined,
     title: {
-      default: 'Richworld | Where Brands Become Legends',
-      template: '%s | Richworld',
+      default: 'Aristofrank World | Where Brands Become Legends',
+      template: '%s | Aristofrank World',
     },
     description:
-      'Richworld is a creative agency and artist management company helping brands and artists become legends through branding, visual identity, media production, music production, promotions, and strategic storytelling.',
+      'Aristofrank World is a creative agency and artist management company helping brands and artists become legends through branding, visual identity, media production, music production, promotions, and strategic storytelling.',
     icons: {
       icon: { url: '/favicon.svg', type: 'image/svg+xml' },
     },
     openGraph: {
       type: 'website',
       locale: 'en_NG',
-      siteName: 'Richworld',
-      title: 'Richworld | Where Brands Become Legends',
+      siteName: 'Aristofrank World',
+      title: 'Aristofrank World | Where Brands Become Legends',
       description:
         'A premium creative agency and artist management company helping brands and artists become legends.',
     },
@@ -62,7 +63,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <NavigationProgress />
-        {children}
+        <MusicPlayerProvider>{children}</MusicPlayerProvider>
       </body>
     </html>
   );

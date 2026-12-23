@@ -7,7 +7,7 @@ export async function getTestimonials(): Promise<TestimonialSummary[]> {
   if (!isDatabaseConfigured) return [];
 
   return prisma.testimonial.findMany({
-    orderBy: [{ rating: 'desc' }, { createdAt: 'asc' }],
+    orderBy: [{ rating: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }],
     select: {
       id: true,
       name: true,

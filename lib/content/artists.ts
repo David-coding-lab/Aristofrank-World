@@ -2,6 +2,7 @@ import 'server-only';
 
 import type { Prisma } from '@prisma/client';
 import { isDatabaseConfigured, prisma } from '@/lib/prisma';
+import { artistProfilePath } from './artist-url';
 import type { ArtistDetail, ArtistSummary } from './types';
 
 const artistSummarySelect = {
@@ -44,11 +45,12 @@ export async function getArtists(): Promise<ArtistSummary[]> {
   return rows.map(toArtistSummary);
 }
 
+/** Featured slots follow seed/editorial order, so keep the earliest-created artists first. */
 export async function getFeaturedArtists(limit = 4): Promise<ArtistSummary[]> {
   if (!isDatabaseConfigured) return [];
 
   const rows = await prisma.artist.findMany({
-    orderBy: [{ name: 'asc' }],
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     take: limit,
     select: artistSummarySelect,
   });
@@ -56,8 +58,16 @@ export async function getFeaturedArtists(limit = 4): Promise<ArtistSummary[]> {
   return rows.map(toArtistSummary);
 }
 
-export async function getArtistByProfileUrl(profileUrl: string): Promise<ArtistDetail | null> {
+/**
+ * Looks up an artist by the `[profile]` route segment or by a stored profile
+ * path. Accepts legacy `/artists/<slug>` values while normalizing to the
+ * canonical `/artist/<slug>` URL stored in the database.
+ */
+export async function getArtistBySlug(slugOrPath: string): Promise<ArtistDetail | null> {
   if (!isDatabaseConfigured) return null;
+
+  const profileUrl = artistProfilePath(slugOrPath);
+  if (profileUrl === '/artist') return null;
 
   const artist = await prisma.artist.findUnique({
     where: { profileUrl },

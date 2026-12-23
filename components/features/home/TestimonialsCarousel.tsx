@@ -15,19 +15,6 @@ function Star() {
   );
 }
 
-/**
- * Escape text for safe attribute/HTML rendering. Prevents XSS from
- * user-controlled comment/name/company fields.
- */
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
 export function TestimonialsCarousel({ testimonials = [] }: TestimonialsCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -64,19 +51,15 @@ export function TestimonialsCarousel({ testimonials = [] }: TestimonialsCarousel
             </div>
 
             <blockquote className="mt-5 text-sm italic leading-relaxed text-white/80 sm:text-base">
-              &ldquo;{escapeHtml(testimonial.comment)}&rdquo;
+              &ldquo;{testimonial.comment}&rdquo;
             </blockquote>
 
             <hr className="my-6 border-white/10" />
 
             <figcaption>
-              <p className="font-heading text-base font-semibold sm:text-lg">
-                {escapeHtml(testimonial.name)}
-              </p>
+              <p className="font-heading text-base font-semibold sm:text-lg">{testimonial.name}</p>
               {testimonial.company && (
-                <p className="mt-0.5 text-xs text-white/50 sm:text-sm">
-                  {escapeHtml(testimonial.company)}
-                </p>
+                <p className="mt-0.5 text-xs text-white/50 sm:text-sm">{testimonial.company}</p>
               )}
             </figcaption>
           </figure>

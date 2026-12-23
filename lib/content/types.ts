@@ -19,14 +19,7 @@ export interface MusicSummary {
   audioUrl: string;
   coverImage: string;
   artistProfileUrl: string;
-  duration: string;
-}
-
-export interface TrackSummary {
-  id: string;
-  title: string;
-  artist: string;
-  cover: string;
+  artistName: string;
   duration: string;
 }
 

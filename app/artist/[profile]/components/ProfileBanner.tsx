@@ -7,16 +7,6 @@ interface ProfileBannerProps {
   artistSongStyle: string;
 }
 
-/** Escape user-controlled text to prevent XSS when rendering bio content. */
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
 function ProfileBanner({
   artistName,
   artistDescription,
@@ -24,8 +14,8 @@ function ProfileBanner({
   artistSongStyle,
 }: ProfileBannerProps) {
   return (
-    <div className="flex w-full flex-col items-center gap-8 rounded-2xl bg-[#201F18] p-8 font-['Open_Sans'] md:flex-row md:gap-14">
-      <div className="relative aspect-[1.23/1] w-full shrink-0 overflow-hidden rounded-2xl md:w-[45%]">
+    <div className="flex w-full flex-col items-center gap-8 rounded-2xl bg-[#201F18] p-6 font-['Open_Sans'] sm:p-8 md:flex-row md:gap-14">
+      <div className="relative aspect-[1.23/1] w-full shrink-0 overflow-hidden rounded-2xl bg-[#181711] md:w-[45%]">
         <Image
           src={artistImage}
           alt={`${artistName} — ${artistSongStyle}`}
@@ -36,13 +26,13 @@ function ProfileBanner({
         />
       </div>
 
-      <div className="flex flex-1 flex-col">
-        <p className="text-xl md:text-lg font-semibold text-accent">{artistSongStyle}</p>
+      <div className="flex w-full flex-1 flex-col md:w-auto">
+        <p className="text-lg font-semibold text-accent sm:text-xl md:text-lg">{artistSongStyle}</p>
 
-        <h1 className="mt-4 lg:text-4xl text-2xl font-bold text-white">{artistName}</h1>
+        <h1 className="mt-4 text-2xl font-bold text-white sm:text-3xl lg:text-4xl">{artistName}</h1>
 
-        <p className="mt-6 max-w-xl text-base font-semibold leading-relaxed text-neutral-400">
-          {escapeHtml(artistDescription)}
+        <p className="mt-5 max-w-xl text-sm font-semibold leading-relaxed text-neutral-400 sm:mt-6 sm:text-base">
+          {artistDescription}
         </p>
       </div>
     </div>

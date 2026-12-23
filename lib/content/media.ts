@@ -7,7 +7,7 @@ export async function getMedia(): Promise<MediaSummary[]> {
   if (!isDatabaseConfigured) return [];
 
   return prisma.media.findMany({
-    orderBy: [{ createdAt: 'desc' }],
+    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
     select: {
       id: true,
       title: true,
