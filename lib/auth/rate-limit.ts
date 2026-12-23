@@ -33,6 +33,9 @@ export const AUTH_RATE_LIMIT_SCOPE = {
   resetPasswordToken: 'reset-password:token',
   oauthIp: 'oauth:ip',
   verifyEmailIp: 'verify-email:ip',
+  contactIp: 'contact:ip',
+  contactEmail: 'contact:email',
+  musicLikeUser: 'music-like:user',
 } as const;
 
 /**
@@ -53,6 +56,9 @@ export const AUTH_RATE_LIMITS = {
   resetPasswordToken: { limit: 10, windowMs: 60 * 60_000, lockMs: 60 * 60_000 },
   oauthIp: { limit: 30, windowMs: 15 * 60_000, lockMs: 15 * 60_000 },
   verifyEmailIp: { limit: 30, windowMs: 15 * 60_000, lockMs: 15 * 60_000 },
+  contactIp: { limit: 5, windowMs: 60 * 60_000, lockMs: 60 * 60_000 },
+  contactEmail: { limit: 3, windowMs: 60 * 60_000, lockMs: 60 * 60_000 },
+  musicLikeUser: { limit: 60, windowMs: 60_000, lockMs: 60_000 },
 } as const satisfies Record<string, AuthRateLimitPolicy>;
 
 const CLEANUP_INTERVAL_MS = 7 * 24 * 60 * 60_000;

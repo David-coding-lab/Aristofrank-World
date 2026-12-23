@@ -37,51 +37,57 @@ export async function submitContactAction(input: ContactInput): Promise<ContactR
     return { ok: false, reason: 'error' };
   }
 
-  const email = normalizeEmail(parsed.data.email);
+  const contact = parsed.data;
+  const email = normalizeEmail(contact.email);
   const meta = await currentRequestMeta();
 
   const ipLimit = await consumeAuthRateLimit({
-    scope: AUTH_RATE_LIMIT_SCOPE.signUpIp,
+    scope: AUTH_RATE_LIMIT_SCOPE.contactIp,
     key: meta.ipAddress,
-    policy: AUTH_RATE_LIMITS.signUpIp,
+    policy: AUTH_RATE_LIMITS.contactIp,
   });
   if (!ipLimit.allowed) return { ok: false, reason: 'rate_limit' };
 
   const emailLimit = await consumeAuthRateLimit({
-    scope: AUTH_RATE_LIMIT_SCOPE.signUpEmail,
+    scope: AUTH_RATE_LIMIT_SCOPE.contactEmail,
     key: email,
-    policy: AUTH_RATE_LIMITS.signUpEmail,
+    policy: AUTH_RATE_LIMITS.contactEmail,
   });
   if (!emailLimit.allowed) return { ok: false, reason: 'rate_limit' };
 
   try {
-    await prisma.contactInquiry.create({
-      data: {
-        name: parsed.data.name.trim(),
-        email,
-        phone: parsed.data.phone?.trim() || null,
-        company: parsed.data.company?.trim() || null,
-        service: parsed.data.service?.trim() || null,
-        budget: parsed.data.budget?.trim() || null,
-        message: parsed.data.message.trim(),
-      },
+    const inserted = await prisma.contactInquiry.createMany({
+      data: [
+        {
+          name: contact.name,
+          email,
+          phone: contact.phone || null,
+          company: contact.company || null,
+          service: contact.service || null,
+          budget: contact.budget || null,
+          message: contact.message,
+        },
+      ],
     });
+    if (inserted.count !== 1) {
+      throw new Error('Contact inquiry insert did not persist a row');
+    }
 
     const siteUrl = env.siteUrl || 'http://localhost:3000';
 
     await Promise.allSettled([
       sendContactNotificationEmail({
-        name: parsed.data.name,
+        name: contact.name,
         email,
-        phone: parsed.data.phone || undefined,
-        company: parsed.data.company || undefined,
-        service: parsed.data.service || undefined,
-        budget: parsed.data.budget || undefined,
-        message: parsed.data.message,
+        phone: contact.phone || undefined,
+        company: contact.company || undefined,
+        service: contact.service || undefined,
+        budget: contact.budget || undefined,
+        message: contact.message,
         siteUrl,
       }),
       sendContactAutoReplyEmail({
-        name: parsed.data.name,
+        name: contact.name,
         email,
         siteUrl,
       }),

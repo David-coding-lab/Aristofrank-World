@@ -7,6 +7,7 @@ import CTASection from '@/components/ui/CTASection';
 import NavLinks from '@/components/ui/NavLinks';
 import { getArtists } from '@/lib/content/artists';
 import { getLatestRelease } from '@/lib/content/music';
+import { getCurrentUser } from '@/lib/auth/session';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
@@ -17,7 +18,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function ArtistsPage() {
-  const [artists, latestRelease] = await Promise.all([getArtists(), getLatestRelease()]);
+  const viewer = await getCurrentUser();
+  const [artists, latestRelease] = await Promise.all([
+    getArtists(),
+    getLatestRelease({ viewerId: viewer?.id ?? null }),
+  ]);
 
   return (
     <div className="w-full h-fit bg-primary ">
@@ -61,6 +66,7 @@ export default async function ArtistsPage() {
           showProfileLink
           registerPlayerQueue
           priorityImage
+          isSignedIn={Boolean(viewer)}
           className="mx-auto mb-16 max-w-6xl px-4 sm:mb-20 sm:px-6"
         />
       )}

@@ -29,6 +29,7 @@ import {
 import { currentRequestMeta } from './request';
 import { createSession, destroyCurrentSession } from './session';
 import { generateToken, hashToken } from './tokens';
+import { opaqueTokenSchema } from '@/lib/validations/oauth';
 import {
   emailSchema,
   fieldErrorsOf,
@@ -158,7 +159,7 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
 
     const user = await prisma.user.create({
       data: {
-        name: parsed.data.name.trim(),
+        name: parsed.data.name,
         email,
         passwordHash,
       },
@@ -276,7 +277,8 @@ export async function signOutAction(): Promise<void> {
 
 export async function resendVerificationAction(): Promise<ResendResult> {
   const pendingToken = await getPendingVerificationToken();
-  if (!pendingToken) return { ok: false, reason: 'expired' };
+  const parsedPendingToken = opaqueTokenSchema.safeParse(pendingToken);
+  if (!parsedPendingToken.success) return { ok: false, reason: 'expired' };
 
   const meta = await currentRequestMeta();
   const ipLimit = await consumeAuthRateLimit({
@@ -288,7 +290,7 @@ export async function resendVerificationAction(): Promise<ResendResult> {
 
   try {
     const record = await prisma.verificationToken.findUnique({
-      where: { tokenHash: hashToken(pendingToken) },
+      where: { tokenHash: hashToken(parsedPendingToken.data) },
       include: { user: true },
     });
 

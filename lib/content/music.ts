@@ -16,6 +16,7 @@ const musicSelect = {
   duration: true,
   createdAt: true,
   ...streamingLinkSelect,
+  _count: { select: { likes: true } },
 } as const satisfies Prisma.MusicSelect;
 
 type MusicRow = Prisma.MusicGetPayload<{ select: typeof musicSelect }>;
@@ -23,18 +24,46 @@ type MusicRow = Prisma.MusicGetPayload<{ select: typeof musicSelect }>;
 interface MusicQueryOptions {
   limit?: number;
   artistProfileUrl?: string;
+  viewerId?: string | null;
+}
+
+interface LatestReleaseQueryOptions {
+  now?: Date;
+  viewerId?: string | null;
 }
 
 const FALLBACK_ARTIST_NAME = 'Aristofrank World';
 
-async function withArtistNames(rows: MusicRow[]): Promise<MusicSummary[]> {
+async function getViewerLikedTrackIds(
+  viewerId: string | null | undefined,
+  trackIds: string[]
+): Promise<Set<string>> {
+  if (!viewerId || trackIds.length === 0) return new Set();
+
+  const likes = await prisma.musicLike.findMany({
+    where: { userId: viewerId, musicId: { in: trackIds } },
+    select: { musicId: true },
+  });
+  return new Set(likes.map((like) => like.musicId));
+}
+
+async function withArtistNames(
+  rows: MusicRow[],
+  viewerId?: string | null
+): Promise<MusicSummary[]> {
   if (rows.length === 0) return [];
 
   const profileUrls = [...new Set(rows.map((row) => row.artistProfileUrl))];
-  const artists = await prisma.artist.findMany({
-    where: { profileUrl: { in: profileUrls } },
-    select: { profileUrl: true, name: true },
-  });
+  const [artists, likedTrackIds] = await Promise.all([
+    prisma.artist.findMany({
+      where: { profileUrl: { in: profileUrls } },
+      select: { profileUrl: true, name: true },
+    }),
+    getViewerLikedTrackIds(
+      viewerId,
+      rows.map((row) => row.id)
+    ),
+  ]);
   const namesByProfileUrl = new Map(artists.map((artist) => [artist.profileUrl, artist.name]));
 
   return rows.map((row) => ({
@@ -48,10 +77,15 @@ async function withArtistNames(rows: MusicRow[]): Promise<MusicSummary[]> {
     duration: row.duration,
     createdAt: row.createdAt.toISOString(),
     streamingLinks: collectStreamingLinks(row),
+    likeCount: row._count.likes,
+    likedByViewer: likedTrackIds.has(row.id),
   }));
 }
 
-async function getNewestTrack(artistProfileUrls?: string[]): Promise<MusicSummary | null> {
+async function getNewestTrack(
+  artistProfileUrls: string[] | undefined,
+  viewerId?: string | null
+): Promise<MusicSummary | null> {
   const row = await prisma.music.findFirst({
     where: artistProfileUrls ? { artistProfileUrl: { in: artistProfileUrls } } : undefined,
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -60,7 +94,7 @@ async function getNewestTrack(artistProfileUrls?: string[]): Promise<MusicSummar
 
   if (!row) return null;
 
-  const [track] = await withArtistNames([row]);
+  const [track] = await withArtistNames([row], viewerId);
   return track;
 }
 
@@ -70,8 +104,13 @@ async function getNewestTrack(artistProfileUrls?: string[]): Promise<MusicSummar
  * releases are excluded; falls back to the newest recent track when the
  * spotlighted artist has nothing in the Latest Release window.
  */
-export async function getLatestRelease(now: Date = new Date()): Promise<LatestRelease | null> {
+export async function getLatestRelease(
+  options: LatestReleaseQueryOptions = {}
+): Promise<LatestRelease | null> {
   if (!isDatabaseConfigured) return null;
+
+  const now = options.now ?? new Date();
+  const viewerId = options.viewerId ?? null;
 
   const spotlightedArtists = await prisma.artist.findMany({
     where: { isSpotlighted: true },
@@ -84,9 +123,9 @@ export async function getLatestRelease(now: Date = new Date()): Promise<LatestRe
 
   const [spotlightedTrack, newestTrack] = await Promise.all([
     spotlightedProfileUrls.length > 0
-      ? getNewestTrack(spotlightedProfileUrls)
+      ? getNewestTrack(spotlightedProfileUrls, viewerId)
       : Promise.resolve(null),
-    getNewestTrack(),
+    getNewestTrack(undefined, viewerId),
   ]);
 
   return chooseLatestRelease(spotlightedTrack, newestTrack, now);
@@ -94,7 +133,8 @@ export async function getLatestRelease(now: Date = new Date()): Promise<LatestRe
 
 /**
  * Returns published tracks in catalogue order. Pass `artistProfileUrl` to scope
- * the query to one artist, or `limit` for featured banners.
+ * the query to one artist, `limit` for featured banners, or `viewerId` to
+ * include the viewer's like state.
  */
 export async function getMusic(options: MusicQueryOptions = {}): Promise<MusicSummary[]> {
   if (!isDatabaseConfigured) return [];
@@ -106,5 +146,5 @@ export async function getMusic(options: MusicQueryOptions = {}): Promise<MusicSu
     select: musicSelect,
   });
 
-  return withArtistNames(rows);
+  return withArtistNames(rows, options.viewerId);
 }

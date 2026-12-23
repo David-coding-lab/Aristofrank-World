@@ -1,13 +1,6 @@
--- Drop old tables and recreate with new schema matching the provided data models
-
--- DropEnum
-DROP TYPE IF EXISTS "ContentStatus";
-DROP TYPE IF EXISTS "EventStatus";
-DROP TYPE IF EXISTS "ContactInquiryStatus";
-
--- CreateEnum
-CREATE TYPE "ContentStatus" AS ENUM ('DRAFT', 'PUBLISHED', 'ARCHIVED');
-CREATE TYPE "ContactInquiryStatus" AS ENUM ('NEW', 'IN_PROGRESS', 'CLOSED');
+-- Drop old tables and recreate with new schema matching the provided data models.
+-- Enum types still used by surviving tables (ContentStatus, ContactInquiryStatus)
+-- keep their definitions from the previous migration.
 
 -- DropTable
 DROP TABLE IF EXISTS "Track";
@@ -15,6 +8,9 @@ DROP TABLE IF EXISTS "MediaPost";
 DROP TABLE IF EXISTS "Event";
 DROP TABLE IF EXISTS "Testimonial";
 DROP TABLE IF EXISTS "Artist";
+
+-- DropEnum
+DROP TYPE IF EXISTS "EventStatus";
 
 -- CreateTable
 CREATE TABLE "Testimonial" (

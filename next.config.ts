@@ -104,6 +104,12 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Prisma's client engine loads this WASM file from disk at runtime, so the
+  // file tracer cannot discover it from static imports. Include it in every
+  // serverless function bundle.
+  outputFileTracingIncludes: {
+    '/*': ['./node_modules/.prisma/client/query_compiler_bg.wasm'],
+  },
   experimental: {
     // Low-resource hosts: a single static-generation worker keeps CPU use flat
     // and avoids several processes competing for the same limited memory.

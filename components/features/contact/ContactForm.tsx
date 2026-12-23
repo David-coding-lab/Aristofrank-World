@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { submitContactAction } from '@/lib/actions/contact';
-import { contactSchema, fieldErrorsOf } from '@/lib/validations/contact';
+import { CONTACT_SERVICE_OPTIONS, contactSchema, fieldErrorsOf } from '@/lib/validations/contact';
 import type { FieldErrors } from '@/types';
 
 const PRIMARY = '#181711';
@@ -28,12 +28,11 @@ function ServicesDropdown({
       className="h-[50px] w-full rounded-[10px] bg-[#F3F3F3] px-4 text-[15px] text-[#666161] outline-none ring-0 focus:ring-2 focus:ring-[#181711]"
     >
       <option value="">Select a service</option>
-      <option value="creative-design">Creative Design</option>
-      <option value="promotions">Promotions</option>
-      <option value="video-production">Video Production</option>
-      <option value="music-production">Music Production</option>
-      <option value="artist-management">Artist Management</option>
-      <option value="other">Other</option>
+      {CONTACT_SERVICE_OPTIONS.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
     </select>
   );
 }

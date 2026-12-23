@@ -23,6 +23,7 @@ model User {
   sessions            Session[]
   oauthAccounts       OAuthAccount[]
   tokens              VerificationToken[]
+  musicLikes          MusicLike[]
 
   @@index([emailVerified])
 }
@@ -141,8 +142,24 @@ model Music {
   tidalUrl         String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+  likes            MusicLike[]
 
   @@index([title])
+  @@index([createdAt])
+}
+
+/// One track like per signed-in account. Public counts aggregate this table;
+/// toggles are idempotent through the composite unique constraint.
+model MusicLike {
+  id        String   @id @default(cuid())
+  userId    String
+  musicId   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  music     Music    @relation(fields: [musicId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, musicId])
+  @@index([musicId])
   @@index([createdAt])
 }
 

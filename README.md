@@ -34,27 +34,31 @@ production, music production, promotions, and talent representation.
    ```
 
    Fill in `DATABASE_URL`, `DIRECT_URL`, `NEXT_PUBLIC_SITE_URL`, and the
-   Resend/Google credentials you need. See `.env.example` for the Google redirect
-   URI and optional trusted-proxy setting. Next.js, `prisma.config.ts`, and
-   `prisma/seed.ts` all load `.env.local` automatically.
+   Resend/Google credentials you need. See `.env.example` for TLS query
+   parameters and the Google redirect URI. Use a least-privilege runtime login
+   for `DATABASE_URL` and keep the admin/migration login in `DIRECT_URL` only;
+   see **Database roles, RLS & migrations** below. Next.js, `prisma.config.ts`,
+   and `prisma/seed.ts` all load `.env.local` automatically.
 
 3. **Set up the demo database**
 
-   For a fresh, empty database (such as a new Supabase project), sync the schema
-   and seed the demo catalogue:
+   For a fresh, empty development database (before hardening the runtime role),
+   sync the schema and seed the demo catalogue:
 
    ```bash
    pnpm db:setup
    ```
 
-   This runs `prisma db push` followed by `prisma db seed`. The seed upserts the
-   curated demo content from `prisma/seed-data/` and can be re-run safely with
-   `pnpm seed`. `pnpm build` only generates Prisma Client and builds Next.js — it
-   never pushes schema changes or seeds data, so deployments cannot overwrite
-   existing database content.
+   `prisma db push` and `prisma db seed` use `DIRECT_URL`, the admin connection.
+   The seed upserts the curated demo content from `prisma/seed-data/` and can be
+   re-run safely with `pnpm seed`. `pnpm build` only generates Prisma Client and
+   builds Next.js — it never pushes schema changes or seeds data, so deployments
+   cannot overwrite existing database content.
 
-   For migration-managed environments, apply migrations with `pnpm db:deploy`;
-   `pnpm db:migrate` creates a new migration when the schema changes.
+   For migration-managed and production environments, apply migrations with
+   `pnpm db:deploy`, then run `prisma/sql/database-hardening.sql` and switch
+   `DATABASE_URL` to the `app_runtime` role. `pnpm db:migrate` creates a new
+   migration when the schema changes.
 
 4. **Start the dev server**
 
@@ -83,6 +87,69 @@ printed to the server console instead of being emailed.
 | `pnpm db:migrate`  | Create/apply a migration in development                             |
 | `pnpm db:deploy`   | Apply pending migrations (migration-managed environments)           |
 | `pnpm db:studio`   | Open Prisma Studio                                                  |
+
+## Database roles, RLS & migrations
+
+The app uses two PostgreSQL connections with different privileges:
+
+- **`DIRECT_URL`** — admin/migration login (`postgres` on Supabase). Used by the
+  Prisma CLI, `prisma/seed.ts`, and the hardening SQL. It is never used by the
+  running Next.js app.
+- **`DATABASE_URL`** — least-privilege `app_runtime` login. Used only by the
+  running app; it cannot run DDL, read `_prisma_migrations`, change catalogue
+  tables, or read contact inquiries.
+
+`prisma/sql/database-hardening.sql` is idempotent. After applying migrations,
+run it with the admin connection:
+
+1. Apply migrations with `pnpm db:deploy` (uses `DIRECT_URL`).
+2. Run the hardening SQL as `postgres`:
+
+   ```bash
+   psql "$DIRECT_URL" -v ON_ERROR_STOP=1 -f prisma/sql/database-hardening.sql
+   ```
+
+   On Supabase you can paste the file into the SQL editor instead. It creates or
+   repairs `app_runtime`, enables and forces RLS on every `public` table, revokes
+   `PUBLIC`/`anon`/`authenticated` schema, table, sequence, and function access,
+   removes their future defaults for objects created by `postgres`, and grants
+   `app_runtime` only the per-table permissions and RLS policies each feature
+   needs. `service_role` is left privileged by Supabase convention. The SQL never
+   contains a password.
+3. Set a strong generated password for `app_runtime` without putting it in shell
+   history, for example `psql "$DIRECT_URL"`, then `\password app_runtime`.
+   PostgreSQL 16+ needs `ADMIN OPTION` on a role before `postgres` can alter it;
+   the hardening script sets `createrole_self_grant` so the newly created
+   `app_runtime` role is manageable for future rotations.
+4. Point `DATABASE_URL` at the runtime login: on Supabase Supavisor use
+   `app_runtime.<project-ref>` (the same host as your pooler URL); on a standard
+   PostgreSQL server use `app_runtime`. Keep TLS enabled. With `pg` 8.23+,
+   `sslmode=require&uselibpqcompat=true` gives libpq-compatible encryption
+   without CA verification; `sslmode=verify-full` with the provider CA is
+   stronger. Update the hosting provider's secret and restart/redeploy.
+5. If the catalogue is empty, run `pnpm seed` (it uses `DIRECT_URL`).
+
+Implementation notes:
+
+- `anon` and `authenticated` have no `USAGE` on `public`, no table/sequence/
+  function grants, and no policies. RLS is enabled and forced on all 15 `public`
+  tables, including `_prisma_migrations`.
+- `app_runtime` is not a member of any database role, owns no objects, and has
+  only the grants the app calls: read-only catalogue tables, auth/session/token
+  writes, insert-only `ContactInquiry`, and `MusicLike` select/insert/delete.
+  `postgres` holds `ADMIN OPTION` on `app_runtime` solely to rotate its password.
+- `postgres` cannot modify `supabase_admin`'s default privileges. Existing
+  objects are locked down, and future Prisma migrations run as `postgres`, but
+  objects created in `public` by `supabase_admin` retain Supabase platform
+  defaults. Revoke those default grants through Supabase support/dashboard
+  administration, or disable the Supabase Data API for this project if it is not
+  used. Supabase-managed `auth`, `storage`, and `realtime` schemas remain
+  platform-governed and are not used by this app.
+- RLS enablement is not automatic for tables added later. After adding a table
+  or changing what the app writes, update the hardening SQL and rerun it.
+- Never use `pnpm db:push` or `pnpm db:setup` against a hardened production
+  database; use migrations (`pnpm db:deploy`) and reseed with `DIRECT_URL` only
+  when intended.
 
 ## Auth Flow
 
@@ -123,12 +190,14 @@ components/
   ui/                     # Reusable presentational primitives
 lib/
   auth/                   # Sessions, tokens, email, OAuth, server actions
+  security/               # Plain-text, URL, and constant-time helpers
   validations/            # Zod schemas
   prisma.ts               # Prisma client singleton
   env.ts                  # Server-side environment configuration
 prisma/
   schema.prisma           # Auth, content, and inquiry models
   migrations/             # PostgreSQL migrations
+  sql/database-hardening.sql  # Idempotent RLS and app_runtime hardening
   seed.ts                 # Idempotent demo content upsert
   seed-data/              # Typed demo artists, music, events, media, videos, services
 prisma.config.ts          # Loads .env.local/.env for Prisma CLI and seed
@@ -192,6 +261,21 @@ when available. Invalid or non-HTTPS values are ignored by the UI.
   to 1 day old) so the demo stays current.
 - Both cards reuse the featured music banner, so Play Now, Like, and the music
   platform buttons behave the same as on `/music-production`.
+
+### Music likes
+
+- Liking requires a verified signed-in account. Each like is one `MusicLike` row
+  per `(userId, musicId)`; unlike deletes the row. The server action validates the
+  desired state, verifies the track exists, requires a verified session, and is
+  throttled per user (60 changes/minute).
+- Counts are public for every visitor. Signed-out clicks redirect to
+  `/sign-in?redirect=...` and return to the same page after login.
+- The heart shows exact totals below 1,000 and truncates at whole thousands
+  (`1,000–1,999` → `1k`, `12,345` → `12k`). The button's accessible label always
+  announces the exact count, e.g. “Like Golden Hour. 1,999 likes”.
+- The UI updates optimistically and rolls back with an error message if the
+  server rejects the change; the track list and both Latest Release sections load
+  the viewer's liked state server-side.
 
 ## Brand
 

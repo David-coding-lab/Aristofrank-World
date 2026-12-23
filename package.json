@@ -7,7 +7,7 @@
     "build": "prisma generate && node --max-old-space-size=4096 node_modules/next/dist/bin/next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test lib/auth/client-ip.test.mts lib/content/artist-url.test.mts lib/content/latest-release.test.mts lib/content/streaming-links.test.mts lib/errors.test.mts",
+    "test": "node --experimental-strip-types --test lib/auth/client-ip.test.mts lib/content/artist-url.test.mts lib/content/latest-release.test.mts lib/content/streaming-links.test.mts lib/errors.test.mts lib/security/compare.test.mts lib/security/text.test.mts lib/security/urls.test.mts lib/validations/auth.test.mts lib/validations/contact.test.mts lib/validations/oauth.test.mts",
     "typecheck": "next typegen && tsc --noEmit",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",

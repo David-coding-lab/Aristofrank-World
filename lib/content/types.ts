@@ -24,9 +24,13 @@ export interface MusicSummary {
   artistProfileUrl: string;
   artistName: string;
   duration: string;
-  /** ISO release timestamp used to decide Latest Release eligibility. */
+  /** Monotonic ISO release timestamp used to decide Latest Release eligibility. */
   createdAt: string;
   streamingLinks: StreamingLink[];
+  /** Public total from `MusicLike`; rendered as a truncated count at 1,000+. */
+  likeCount: number;
+  /** Whether the current viewer has liked this track. Always false for guests. */
+  likedByViewer: boolean;
 }
 
 /** Newest release shown on `/artist`, optionally promoted from a spotlighted artist. */

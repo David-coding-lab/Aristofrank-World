@@ -1,8 +1,10 @@
 import 'server-only';
 
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import type { User as PrismaUser } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { opaqueTokenSchema } from '@/lib/validations/oauth';
 import type { User } from '@/types';
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from './constants';
 import { clearSessionCookie, setSessionCookie } from './cookies';
@@ -38,13 +40,14 @@ export async function createSession(userId: string, meta: RequestMeta): Promise<
   await setSessionCookie(token, expiresAt);
 }
 
-export async function getCurrentUser(): Promise<User | null> {
+export const getCurrentUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!token) return null;
+  const parsedToken = opaqueTokenSchema.safeParse(token);
+  if (!parsedToken.success) return null;
 
   try {
     const session = await prisma.session.findUnique({
-      where: { tokenHash: hashToken(token) },
+      where: { tokenHash: hashToken(parsedToken.data) },
       include: { user: true },
     });
 
@@ -60,13 +63,14 @@ export async function getCurrentUser(): Promise<User | null> {
     logAuthError('session lookup', error);
     return null;
   }
-}
+});
 
 export async function destroyCurrentSession(): Promise<void> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (token) {
+  const parsedToken = opaqueTokenSchema.safeParse(token);
+  if (parsedToken.success) {
     await prisma.session
-      .deleteMany({ where: { tokenHash: hashToken(token) } })
+      .deleteMany({ where: { tokenHash: hashToken(parsedToken.data) } })
       .catch(() => undefined);
   }
   await clearSessionCookie();

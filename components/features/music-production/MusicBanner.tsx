@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
 import type { StreamingLink } from '@/lib/content/streaming-links';
 import { useMusicPlayer } from './MusicPlayerContext';
+import { MusicLikeButton } from './MusicLikeButton';
 import { MusicPlatformLinks } from './MusicPlatformLinks';
 
 interface MusicBannerProps {
@@ -13,6 +13,12 @@ interface MusicBannerProps {
   songImage: string;
   artistName: string;
   streamingLinks: StreamingLink[];
+  /** Server-loaded like state for the current viewer. */
+  initialLiked?: boolean;
+  /** Public total loaded with the track. */
+  likeCount?: number;
+  /** Guests are sent to sign-in when they try to like a track. */
+  isSignedIn?: boolean;
   /** Small uppercase line above the song title. */
   eyebrow?: string;
   /** Heading level keeps the document outline intact when nested in a section. */
@@ -28,11 +34,13 @@ function MusicBanner({
   songImage,
   artistName,
   streamingLinks,
+  initialLiked = false,
+  likeCount = 0,
+  isSignedIn = false,
   eyebrow = 'Featured Production',
   headingLevel = 'h2',
   priorityImage = true,
 }: MusicBannerProps) {
-  const [liked, setLiked] = useState(false);
   const { playTrack } = useMusicPlayer();
   const Heading = headingLevel;
 
@@ -65,7 +73,7 @@ function MusicBanner({
         </p>
 
         <div className="mt-8 flex flex-col gap-4 sm:mt-10">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={() => songId && playTrack(songId)}
@@ -78,26 +86,13 @@ function MusicBanner({
               Play Now
             </button>
 
-            {/* like icon */}
-            <button
-              type="button"
-              onClick={() => setLiked((previous) => !previous)}
-              aria-label={liked ? 'Unlike this track' : 'Like this track'}
-              aria-pressed={liked}
-              className={`flex h-[44px] w-[44px] items-center justify-center rounded-full border transition ${
-                liked
-                  ? 'border-accent text-accent'
-                  : 'border-neutral-500 text-white hover:border-white'
-              }`}
-            >
-              <span
-                className="material-symbols-outlined"
-                style={{ fontVariationSettings: `'FILL' ${liked ? 1 : 0}` }}
-                aria-hidden="true"
-              >
-                favorite
-              </span>
-            </button>
+            <MusicLikeButton
+              musicId={songId}
+              songName={songName}
+              initialLiked={initialLiked}
+              initialCount={likeCount}
+              isSignedIn={isSignedIn}
+            />
           </div>
 
           <MusicPlatformLinks links={streamingLinks} iconOnly />

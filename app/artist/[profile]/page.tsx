@@ -14,6 +14,7 @@ import { LatestReleaseSection } from '@/components/features/artist/LatestRelease
 import { getArtistBySlug, getRelatedArtists } from '@/lib/content/artists';
 import { getRecentRelease } from '@/lib/content/latest-release';
 import { getMusic } from '@/lib/content/music';
+import { getCurrentUser } from '@/lib/auth/session';
 import { pageMetadata, truncateDescription } from '@/lib/seo';
 
 interface ArtistProfilePageProps {
@@ -46,8 +47,9 @@ export default async function ArtistProfilePage({ params }: ArtistProfilePagePro
 
   if (!artist) notFound();
 
+  const viewer = await getCurrentUser();
   const [music, relatedArtists] = await Promise.all([
-    getMusic({ artistProfileUrl: artist.profileUrl }),
+    getMusic({ artistProfileUrl: artist.profileUrl, viewerId: viewer?.id ?? null }),
     getRelatedArtists(artist.id),
   ]);
   // Tracks are ordered oldest first, so the final entry is the newest release.
@@ -73,6 +75,7 @@ export default async function ArtistProfilePage({ params }: ArtistProfilePagePro
         <LatestReleaseSection
           release={latestRelease}
           headingId="artist-latest-release-heading"
+          isSignedIn={Boolean(viewer)}
           className="mx-auto mt-16 max-w-6xl px-4 sm:mt-20 sm:px-6"
         />
       )}

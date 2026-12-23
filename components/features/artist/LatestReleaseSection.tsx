@@ -11,6 +11,7 @@ interface LatestReleaseSectionProps {
   showProfileLink?: boolean;
   registerPlayerQueue?: boolean;
   priorityImage?: boolean;
+  isSignedIn?: boolean;
   className?: string;
 }
 
@@ -25,6 +26,7 @@ export function LatestReleaseSection({
   showProfileLink = false,
   registerPlayerQueue = false,
   priorityImage = false,
+  isSignedIn = false,
   className = '',
 }: LatestReleaseSectionProps) {
   return (
@@ -67,6 +69,9 @@ export function LatestReleaseSection({
           eyebrow="Latest Release"
           headingLevel="h3"
           priorityImage={priorityImage}
+          initialLiked={release.likedByViewer}
+          likeCount={release.likeCount}
+          isSignedIn={isSignedIn}
         />
       </div>
     </section>

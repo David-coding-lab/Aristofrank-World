@@ -12,6 +12,8 @@ import {
 } from '@/lib/auth/rate-limit';
 import { requestMeta } from '@/lib/auth/request';
 import { generateToken, hashToken } from '@/lib/auth/tokens';
+import { constantTimeEqual } from '@/lib/security/compare';
+import { opaqueTokenSchema } from '@/lib/validations/oauth';
 
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get('token');
@@ -32,9 +34,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL('/sign-in?verify=rate_limit', appUrl));
   }
 
+  const parsedToken = opaqueTokenSchema.safeParse(token);
+  if (!parsedToken.success) {
+    return NextResponse.redirect(invalidUrl);
+  }
+
   try {
     const record = await prisma.verificationToken.findUnique({
-      where: { tokenHash: hashToken(token) },
+      where: { tokenHash: hashToken(parsedToken.data) },
       include: { user: true },
     });
 
@@ -59,7 +66,11 @@ export async function GET(request: NextRequest) {
     // pre-registered the address. Clear it and hand the mailbox owner a reset
     // token instead.
     const pendingToken = await getPendingVerificationToken();
-    const sameBrowser = Boolean(pendingToken && hashToken(pendingToken) === record.tokenHash);
+    const parsedPendingToken = opaqueTokenSchema.safeParse(pendingToken);
+    const sameBrowser = Boolean(
+      parsedPendingToken.success &&
+        constantTimeEqual(hashToken(parsedPendingToken.data), record.tokenHash)
+    );
     const resetToken = !sameBrowser && record.user.passwordHash ? generateToken() : null;
 
     await prisma.$transaction(async (tx) => {

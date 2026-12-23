@@ -1,4 +1,5 @@
 export type { User } from './user';
+export type { MusicLikeResult } from './music';
 export type {
   AuthState,
   SignInCredentials,

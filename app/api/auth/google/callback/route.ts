@@ -18,7 +18,14 @@ import {
 import { safeRedirectPath } from '@/lib/auth/redirects';
 import { requestMeta } from '@/lib/auth/request';
 import { createSession } from '@/lib/auth/session';
-import { emailSchema } from '@/lib/validations/auth';
+import { constantTimeEqual } from '@/lib/security/compare';
+import { emailSchema, resolveGoogleDisplayName } from '@/lib/validations/auth';
+import {
+  googleProfileImageSchema,
+  oauthCodeSchema,
+  oauthStateSchema,
+  pkceVerifierSchema,
+} from '@/lib/validations/oauth';
 
 export async function GET(request: NextRequest) {
   const appUrl = env.siteUrl || request.url;
@@ -41,16 +48,24 @@ export async function GET(request: NextRequest) {
 
   const oauth = await getOAuthCookies();
 
-  const code = request.nextUrl.searchParams.get('code');
-  const state = request.nextUrl.searchParams.get('state');
+  const parsedCode = oauthCodeSchema.safeParse(request.nextUrl.searchParams.get('code'));
+  const parsedState = oauthStateSchema.safeParse(request.nextUrl.searchParams.get('state'));
+  const expectedState = oauthStateSchema.safeParse(oauth.state);
+  const parsedVerifier = pkceVerifierSchema.safeParse(oauth.verifier);
 
-  if (!code || !state || !oauth.state || !oauth.verifier || state !== oauth.state) {
+  if (
+    !parsedCode.success ||
+    !parsedState.success ||
+    !expectedState.success ||
+    !parsedVerifier.success ||
+    !constantTimeEqual(parsedState.data, expectedState.data)
+  ) {
     await clearOAuthCookies();
     return NextResponse.redirect(failureUrl);
   }
 
   try {
-    const tokens = await exchangeGoogleCode(code, oauth.verifier);
+    const tokens = await exchangeGoogleCode(parsedCode.data, parsedVerifier.data);
     const profile = await fetchGoogleUserInfo(tokens.accessToken);
 
     if (!profile.emailVerified) {
@@ -63,7 +78,11 @@ export async function GET(request: NextRequest) {
     }
 
     const email = normalizeEmail(parsedEmail.data);
-    const name = (profile.name?.trim() || email.split('@')[0] || 'Aristofrank user').slice(0, 128);
+    const name = resolveGoogleDisplayName(profile.name, email);
+    const parsedPicture = profile.picture
+      ? googleProfileImageSchema.safeParse(profile.picture)
+      : null;
+    const picture = parsedPicture?.success ? parsedPicture.data : null;
 
     const user = await prisma.$transaction(async (tx) => {
       const linked = await tx.oAuthAccount.findUnique({
@@ -92,7 +111,7 @@ export async function GET(request: NextRequest) {
               passwordHash: null,
               failedLoginAttempts: 0,
               lockedUntil: null,
-              image: linked.user.image ?? profile.picture,
+              image: linked.user.image ?? picture,
             },
           });
         }
@@ -123,7 +142,7 @@ export async function GET(request: NextRequest) {
               passwordHash: null,
               failedLoginAttempts: 0,
               lockedUntil: null,
-              image: existing.image ?? profile.picture,
+              image: existing.image ?? picture,
             },
           });
         }
@@ -135,7 +154,7 @@ export async function GET(request: NextRequest) {
           name,
           email,
           emailVerified: new Date(),
-          image: profile.picture,
+          image: picture,
           oauthAccounts: {
             create: {
               provider: 'google',

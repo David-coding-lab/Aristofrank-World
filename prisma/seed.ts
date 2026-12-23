@@ -16,10 +16,10 @@ function loadLocalEnvFiles(): void {
 
 loadLocalEnvFiles();
 
-const connectionString = process.env.DATABASE_URL?.trim();
+const connectionString = process.env.DIRECT_URL?.trim();
 if (!connectionString) {
   console.error(
-    'DATABASE_URL is missing. Add your Supabase connection string to .env.local before running `pnpm seed`.'
+    'DIRECT_URL is missing. Add the admin/migration connection string to .env.local before running `pnpm seed`.'
   );
   process.exit(1);
 }

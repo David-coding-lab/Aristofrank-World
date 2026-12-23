@@ -8,6 +8,7 @@ import ArtistsCard from '@/components/features/music-production/ArtistsCard';
 import { musicToPlayerTrack } from '@/components/features/music-production/musicToPlayerTrack';
 import { getMusic } from '@/lib/content/music';
 import { getArtists } from '@/lib/content/artists';
+import { getCurrentUser } from '@/lib/auth/session';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
@@ -17,10 +18,12 @@ export const metadata: Metadata = pageMetadata({
   path: '/music-production',
 });
 
-export const revalidate = 300;
-
 async function MusicProduction() {
-  const [music, artists] = await Promise.all([getMusic(), getArtists()]);
+  const viewer = await getCurrentUser();
+  const [music, artists] = await Promise.all([
+    getMusic({ viewerId: viewer?.id ?? null }),
+    getArtists(),
+  ]);
   const tracks = music.map(musicToPlayerTrack);
   const featured = music[0] ?? null;
 
@@ -50,6 +53,9 @@ async function MusicProduction() {
                 songImage={featured.coverImage}
                 artistName={featured.artistName}
                 streamingLinks={featured.streamingLinks}
+                initialLiked={featured.likedByViewer}
+                likeCount={featured.likeCount}
+                isSignedIn={Boolean(viewer)}
               />
             ) : (
               <p className="rounded-2xl bg-[#201F18] p-8 font-body text-sm text-sand">

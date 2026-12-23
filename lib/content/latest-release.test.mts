@@ -27,6 +27,8 @@ function track(
     duration: '05:00',
     createdAt,
     streamingLinks: [],
+    likeCount: 0,
+    likedByViewer: false,
   };
 }
 

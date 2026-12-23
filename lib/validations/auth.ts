@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { opaqueTokenSchema } from './oauth.ts';
+import { singleLineText } from './text.ts';
 
 /**
  * Shared auth schemas — used both client-side (inline field errors before submit)
@@ -12,6 +14,23 @@ export const emailSchema = z
   .min(1, 'Email is required')
   .email('Enter a valid email')
   .max(254, 'Email is too long');
+
+/** Display names supplied by Google are validated with the same plain-text rule as sign-up. */
+export const googleDisplayNameSchema = singleLineText({
+  label: 'Display name',
+  min: 1,
+  max: 128,
+});
+
+/** Prefer a safe provider name, then the email local part, then a generic fallback. */
+export function resolveGoogleDisplayName(rawName: string | null, email: string): string {
+  const localPart = email.split('@')[0] ?? '';
+  for (const candidate of [rawName ?? '', localPart]) {
+    const parsed = googleDisplayNameSchema.safeParse(candidate);
+    if (parsed.success) return parsed.data;
+  }
+  return 'Aristofrank user';
+}
 
 /** bcrypt only reads the first 72 bytes; reject longer input instead of
  * silently truncating it. TextEncoder works in both the browser and Node. */
@@ -30,11 +49,11 @@ export const signInSchema = z.object({
 
 export const signUpSchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(2, 'Username must be at least 2 characters')
-      .max(128, 'Username is too long'),
+    name: singleLineText({
+      label: 'Username',
+      min: 2,
+      max: 128,
+    }),
     email: emailSchema,
     password: z
       .string()
@@ -53,7 +72,10 @@ export const signUpSchema = z
 
 export const resetPasswordSchema = z
   .object({
-    token: z.string().min(1, 'Reset token is missing').max(256),
+    token: z
+      .string()
+      .min(1, 'Reset token is missing')
+      .pipe(opaqueTokenSchema),
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters')

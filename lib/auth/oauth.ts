@@ -2,6 +2,7 @@ import 'server-only';
 
 import { createHash } from 'node:crypto';
 import { env } from '@/lib/env';
+import { providerSubjectSchema } from '@/lib/validations/oauth';
 
 const GOOGLE_AUTHORIZATION_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
@@ -119,12 +120,13 @@ export async function fetchGoogleUserInfo(accessToken: string): Promise<GoogleUs
   }
 
   const data = (await response.json()) as GoogleUserInfoResponse;
-  if (typeof data.sub !== 'string' || data.sub.length === 0 || typeof data.email !== 'string') {
+  const subject = providerSubjectSchema.safeParse(data.sub);
+  if (!subject.success || typeof data.email !== 'string') {
     throw new Error('Google userinfo response is missing required fields');
   }
 
   return {
-    sub: data.sub,
+    sub: subject.data,
     email: data.email,
     emailVerified: data.email_verified === true,
     name: typeof data.name === 'string' ? data.name : null,
