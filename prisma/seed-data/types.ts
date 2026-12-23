@@ -7,6 +7,7 @@ export interface ArtistSeed extends StreamingLinkFields {
   profileUrl: string;
   profileImage: string;
   bio: string;
+  isSpotlighted: boolean;
 }
 
 export interface MusicSeed extends StreamingLinkFields {
@@ -17,6 +18,8 @@ export interface MusicSeed extends StreamingLinkFields {
   coverImage: string;
   artistProfileUrl: string;
   duration: string;
+  /** Release timestamp used for "latest release" ordering. */
+  createdAt: Date;
 }
 
 export interface TestimonialSeed {

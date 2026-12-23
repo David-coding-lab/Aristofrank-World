@@ -94,6 +94,9 @@ model Testimonial {
 /// Represented talent. `genre` is stored as a JSON array of strings.
 /// `profileUrl` and `profileImage` replace `slug`/`imageUrl`. The optional
 /// `*Url` streaming fields power the music-app buttons on the profile card.
+/// `isSpotlighted` promotes one artist's newest track in the `/artist` Latest
+/// Release section; when no artist is spotlighted, the newest release overall
+/// is shown instead.
 model Artist {
   id              String   @id @default(cuid())
   name            String
@@ -101,6 +104,7 @@ model Artist {
   profileUrl      String   @unique
   profileImage    String
   bio             String   @db.Text
+  isSpotlighted   Boolean  @default(false)
   spotifyUrl      String?
   appleMusicUrl   String?
   boomplayUrl     String?
@@ -113,6 +117,7 @@ model Artist {
   updatedAt       DateTime @updatedAt
 
   @@index([name])
+  @@index([isSpotlighted])
 }
 
 /// Music tracks. `coverImage` replaces `coverUrl`; `artistProfileUrl`
@@ -143,12 +148,12 @@ model Music {
 
 /// Video content with thumbnail and direct video URL.
 model Video {
-  id            String   @id @default(cuid())
-  title         String
+  id             String   @id @default(cuid())
+  title          String
   thumbnailImage String
-  videoUrl      String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  videoUrl       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   @@index([title])
   @@index([createdAt])
@@ -156,13 +161,13 @@ model Video {
 
 /// Media / press coverage entries.
 model Media {
-  id            String   @id @default(cuid())
-  title         String
+  id             String   @id @default(cuid())
+  title          String
   thumbnailImage String
-  sourceUrl     String
-  category      String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  sourceUrl      String
+  category       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   @@index([category])
   @@index([createdAt])
@@ -170,16 +175,16 @@ model Media {
 
 /// Public events with ticketing info.
 model Event {
-  id             String   @id @default(cuid())
-  title          String
-  date           DateTime
-  description    String   @db.Text
-  location       String
-  ticketPrice    Int
+  id               String   @id @default(cuid())
+  title            String
+  date             DateTime
+  description      String   @db.Text
+  location         String
+  ticketPrice      Int
   availableTickets Int
-  coverImage     String
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  coverImage       String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   @@index([date])
   @@index([title])
@@ -193,17 +198,17 @@ enum ContactInquiryStatus {
 
 /// Inbound project and service inquiries submitted from /contact-us.
 model ContactInquiry {
-  id        String                @id @default(cuid())
+  id        String               @id @default(cuid())
   name      String
   email     String
   phone     String?
   company   String?
   service   String?
   budget    String?
-  message   String                @db.Text
-  status    ContactInquiryStatus  @default(NEW)
-  createdAt DateTime              @default(now())
-  updatedAt DateTime              @updatedAt
+  message   String               @db.Text
+  status    ContactInquiryStatus @default(NEW)
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
 
   @@index([status, createdAt])
   @@index([email])

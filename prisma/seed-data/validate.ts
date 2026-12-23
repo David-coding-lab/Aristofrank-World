@@ -40,12 +40,22 @@ export function validateSeedData(data: SeedData): void {
   );
   assert(data.artists.length > 0, 'at least one artist is required');
 
+  const spotlightedArtists = data.artists.filter((artist) => artist.isSpotlighted);
+  assert(
+    spotlightedArtists.length <= 1,
+    `only one artist can be spotlighted (got ${spotlightedArtists.map((artist) => artist.name).join(', ')})`
+  );
+
   for (const artist of data.artists) {
     assert(
       artist.profileUrl === artistProfilePath(normalizeArtistSlug(artist.profileUrl)),
       `artist ${artist.name} must use /artist/<slug> profileUrl (got ${artist.profileUrl})`
     );
     assert(artist.genre.length > 0, `artist ${artist.name} needs at least one genre`);
+    assert(
+      typeof artist.isSpotlighted === 'boolean',
+      `artist ${artist.name} isSpotlighted must be a boolean`
+    );
     assert(isHttpsUrl(artist.profileImage), `artist ${artist.name} has an invalid profileImage`);
     assert(artist.bio.trim().length > 0, `artist ${artist.name} needs a bio`);
     assertStreamingLinks(artist, `artist ${artist.name}`);
@@ -69,6 +79,10 @@ export function validateSeedData(data: SeedData): void {
     assert(isHttpsUrl(track.audioUrl), `track ${track.title} has an invalid audioUrl`);
     assert(isHttpsUrl(track.coverImage), `track ${track.title} has an invalid coverImage`);
     assert(/^\d{2}:\d{2}$/.test(track.duration), `track ${track.title} duration must be mm:ss`);
+    assert(
+      track.createdAt instanceof Date && !Number.isNaN(track.createdAt.getTime()),
+      `track ${track.title} has an invalid createdAt`
+    );
     assertStreamingLinks(track, `track ${track.title}`);
   }
 

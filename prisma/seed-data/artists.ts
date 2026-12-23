@@ -2,16 +2,22 @@ import { artistProfilePath } from '../../lib/content/artist-url';
 import type { ArtistSeed } from './types';
 import { streamingSearchLinks, unsplashImage } from './urls';
 
-function artist(seed: Omit<ArtistSeed, 'profileUrl'> & { slug: string }): ArtistSeed {
-  const { slug, ...rest } = seed;
+function artist(
+  seed: Omit<ArtistSeed, 'profileUrl' | 'isSpotlighted'> & {
+    slug: string;
+    isSpotlighted?: boolean;
+  }
+): ArtistSeed {
+  const { slug, isSpotlighted = false, ...rest } = seed;
   return {
     ...rest,
+    isSpotlighted,
     profileUrl: artistProfilePath(slug),
     ...streamingSearchLinks(seed.name),
   };
 }
 
-/** Fictional roster created for the client demo. */
+/** Fictional roster created for the client demo. Ayo is the seeded spotlight artist. */
 export const artists: ArtistSeed[] = [
   artist({
     id: 'artist-ayo-adebayo',
@@ -20,6 +26,7 @@ export const artists: ArtistSeed[] = [
     genre: ['Afrobeats', 'Afropop'],
     profileImage: unsplashImage('1506794778202-cad84cf45f1d'),
     bio: "Ayo Adebayo is a Lagos-born Afrobeats singer and songwriter who pairs sun-warmed guitar lines with crisp, dance-ready percussion. Drawing on the city's after-hours energy, he writes about ambition, romance, and the quiet pride of building something lasting.",
+    isSpotlighted: true,
   }),
   artist({
     id: 'artist-zuri-naledi',

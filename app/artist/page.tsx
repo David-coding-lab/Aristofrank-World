@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/features/layout/SiteHeader';
 import { SiteFooter } from '@/components/features/layout/SiteFooter';
 import LoadMoreArtists from '@/components/features/artist/LoadMoreArtists';
+import { LatestReleaseSection } from '@/components/features/artist/LatestReleaseSection';
 import CTASection from '@/components/ui/CTASection';
 import NavLinks from '@/components/ui/NavLinks';
 import { getArtists } from '@/lib/content/artists';
+import { getLatestRelease } from '@/lib/content/music';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
@@ -15,7 +17,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function ArtistsPage() {
-  const artists = await getArtists();
+  const [artists, latestRelease] = await Promise.all([getArtists(), getLatestRelease()]);
 
   return (
     <div className="w-full h-fit bg-primary ">
@@ -50,6 +52,18 @@ export default async function ArtistsPage() {
           <NavLinks links={['All', 'Afrobeats', 'R&B', 'Hip-Hop']} defaultActive="All" />
         </div>
       </section>
+
+      {latestRelease && (
+        <LatestReleaseSection
+          release={latestRelease.track}
+          headingId="latest-release-heading"
+          spotlighted={latestRelease.spotlighted}
+          showProfileLink
+          registerPlayerQueue
+          priorityImage
+          className="mx-auto mb-16 max-w-6xl px-4 sm:mb-20 sm:px-6"
+        />
+      )}
 
       <div className="mb-20">
         <LoadMoreArtists artists={artists} />

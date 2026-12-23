@@ -24,7 +24,15 @@ export interface MusicSummary {
   artistProfileUrl: string;
   artistName: string;
   duration: string;
+  /** ISO release timestamp used to decide Latest Release eligibility. */
+  createdAt: string;
   streamingLinks: StreamingLink[];
+}
+
+/** Newest release shown on `/artist`, optionally promoted from a spotlighted artist. */
+export interface LatestRelease {
+  track: MusicSummary;
+  spotlighted: boolean;
 }
 
 export interface EventSummary {

@@ -10,7 +10,9 @@ import { musicToPlayerTrack } from '@/components/features/music-production/music
 import CTASection from '@/components/ui/CTASection';
 import { ArtistBreadcrumbs } from '@/components/features/artist/ArtistBreadcrumbs';
 import { ArtistJsonLd } from '@/components/features/artist/ArtistJsonLd';
+import { LatestReleaseSection } from '@/components/features/artist/LatestReleaseSection';
 import { getArtistBySlug, getRelatedArtists } from '@/lib/content/artists';
+import { getRecentRelease } from '@/lib/content/latest-release';
 import { getMusic } from '@/lib/content/music';
 import { pageMetadata, truncateDescription } from '@/lib/seo';
 
@@ -48,6 +50,8 @@ export default async function ArtistProfilePage({ params }: ArtistProfilePagePro
     getMusic({ artistProfileUrl: artist.profileUrl }),
     getRelatedArtists(artist.id),
   ]);
+  // Tracks are ordered oldest first, so the final entry is the newest release.
+  const latestRelease = getRecentRelease(music.length > 0 ? music[music.length - 1] : null);
   const tracks = music.map(musicToPlayerTrack);
 
   return (
@@ -64,6 +68,14 @@ export default async function ArtistProfilePage({ params }: ArtistProfilePagePro
           streamingLinks={artist.streamingLinks}
         />
       </main>
+
+      {latestRelease && (
+        <LatestReleaseSection
+          release={latestRelease}
+          headingId="artist-latest-release-heading"
+          className="mx-auto mt-16 max-w-6xl px-4 sm:mt-20 sm:px-6"
+        />
+      )}
 
       <section
         className="mx-auto mt-16 max-w-6xl px-4 sm:mt-20 sm:px-6"

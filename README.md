@@ -171,6 +171,28 @@ with platform search links for each fictional artist and track; replace them wit
 real profile or release URLs (for example `https://open.spotify.com/artist/...`)
 when available. Invalid or non-HTTPS values are ignored by the UI.
 
+### Latest release & artist spotlight
+
+- `/artist` includes a **Latest Release** section above the roster. By default it
+  features the newest track in the catalogue, ordered by `Music.createdAt`
+  (newest first, with `id` as a tie-breaker).
+- `/artist/[profile]` includes the same **Latest Release** section between the
+  profile card and **Songs**, using that artist's newest track. The track remains
+  in the Songs list as well.
+- Both sections only show tracks released within the last calendar month (one
+  month before the current time). Older tracks are left out of **Latest Release**
+  but still appear in **Songs**; if nothing qualifies, the section is hidden.
+- Set `Artist.isSpotlighted` to `true` on one artist row (for example in
+  `pnpm db:studio`) to spotlight that artist: the `/artist` section then features
+  their newest release instead of the overall newest track and displays an
+  "Artist Spotlight" badge, provided that release is still within the one-month
+  window. Otherwise it falls back to the newest recent track. Clear all flags to
+  return to the automatic selection. The demo seed spotlights Ayo Adebayo and
+  assigns staggered release timestamps relative to the seed run (28 days old down
+  to 1 day old) so the demo stays current.
+- Both cards reuse the featured music banner, so Play Now, Like, and the music
+  platform buttons behave the same as on `/music-production`.
+
 ## Brand
 
 - **Primary:** `#181711`

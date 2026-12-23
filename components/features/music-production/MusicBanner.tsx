@@ -13,6 +13,12 @@ interface MusicBannerProps {
   songImage: string;
   artistName: string;
   streamingLinks: StreamingLink[];
+  /** Small uppercase line above the song title. */
+  eyebrow?: string;
+  /** Heading level keeps the document outline intact when nested in a section. */
+  headingLevel?: 'h2' | 'h3';
+  /** Reserve fetch priority for the primary above-the-fold image only. */
+  priorityImage?: boolean;
 }
 
 function MusicBanner({
@@ -22,9 +28,13 @@ function MusicBanner({
   songImage,
   artistName,
   streamingLinks,
+  eyebrow = 'Featured Production',
+  headingLevel = 'h2',
+  priorityImage = true,
 }: MusicBannerProps) {
   const [liked, setLiked] = useState(false);
   const { playTrack } = useMusicPlayer();
+  const Heading = headingLevel;
 
   return (
     <div className="flex w-full flex-col items-center gap-8 rounded-2xl bg-[#201F18] p-6 font-['Open_Sans'] sm:p-8 md:flex-row md:gap-8 xl:gap-12">
@@ -34,7 +44,7 @@ function MusicBanner({
           src={songImage}
           alt={`${songName} — ${artistName}`}
           fill
-          priority
+          priority={priorityImage}
           sizes="(max-width: 768px) 100vw, 45vw"
           className="object-cover"
         />
@@ -43,12 +53,12 @@ function MusicBanner({
       {/* Content */}
       <div className="flex w-full flex-1 flex-col md:w-auto">
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent sm:text-base">
-          Featured Production &middot; {artistName}
+          {eyebrow} &middot; {artistName}
         </p>
 
-        <h2 className="mt-4 text-2xl font-bold text-white sm:text-3xl lg:text-4xl">
+        <Heading className="mt-4 text-2xl font-bold text-white sm:text-3xl lg:text-4xl">
           &ldquo;{songName}&rdquo;
-        </h2>
+        </Heading>
 
         <p className="mt-5 max-w-xl text-sm font-semibold leading-relaxed text-neutral-400 sm:text-base">
           {songDescription}
