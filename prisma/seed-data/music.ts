@@ -1,13 +1,16 @@
 import { artistProfilePath } from '../../lib/content/artist-url';
+import { artists } from './artists';
 import type { MusicSeed } from './types';
-import { soundHelixTrack, unsplashImage } from './urls';
+import { soundHelixTrack, streamingSearchLinks, unsplashImage } from './urls';
+
+const artistNamesByProfileUrl = new Map(artists.map((artist) => [artist.profileUrl, artist.name]));
 
 /**
  * Demo catalogue. Audio files are SoundHelix example tracks by T. Schürger;
  * durations were measured from the source MP3s so the UI matches playback.
  * Artist links intentionally point at the fictional demo roster.
  */
-export const musicTracks: MusicSeed[] = [
+const demoTracks: MusicSeed[] = [
   {
     id: 'music-01',
     title: 'Lagos After Dark',
@@ -109,3 +112,11 @@ export const musicTracks: MusicSeed[] = [
     duration: '08:47',
   },
 ];
+
+/** Adds demo music-app links for each track's title and artist name. */
+export const musicTracks: MusicSeed[] = demoTracks.map((track) => ({
+  ...track,
+  ...streamingSearchLinks(
+    `${track.title} ${artistNamesByProfileUrl.get(track.artistProfileUrl) ?? ''}`.trim()
+  ),
+}));

@@ -1,10 +1,14 @@
 import { artistProfilePath } from '../../lib/content/artist-url';
 import type { ArtistSeed } from './types';
-import { unsplashImage } from './urls';
+import { streamingSearchLinks, unsplashImage } from './urls';
 
 function artist(seed: Omit<ArtistSeed, 'profileUrl'> & { slug: string }): ArtistSeed {
   const { slug, ...rest } = seed;
-  return { ...rest, profileUrl: artistProfilePath(slug) };
+  return {
+    ...rest,
+    profileUrl: artistProfilePath(slug),
+    ...streamingSearchLinks(seed.name),
+  };
 }
 
 /** Fictional roster created for the client demo. */

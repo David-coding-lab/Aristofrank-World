@@ -3,6 +3,7 @@ import 'server-only';
 import type { Prisma } from '@prisma/client';
 import { isDatabaseConfigured, prisma } from '@/lib/prisma';
 import { artistProfilePath } from './artist-url';
+import { collectStreamingLinks, streamingLinkSelect } from './streaming-links';
 import type { ArtistDetail, ArtistSummary } from './types';
 
 const artistSummarySelect = {
@@ -74,6 +75,7 @@ export async function getArtistBySlug(slugOrPath: string): Promise<ArtistDetail 
     select: {
       ...artistSummarySelect,
       bio: true,
+      ...streamingLinkSelect,
     },
   });
 
@@ -86,6 +88,7 @@ export async function getArtistBySlug(slugOrPath: string): Promise<ArtistDetail 
     profileUrl: artist.profileUrl,
     profileImage: artist.profileImage,
     bio: artist.bio,
+    streamingLinks: collectStreamingLinks(artist),
   };
 }
 

@@ -49,6 +49,7 @@ async function MusicProduction() {
                 songDescription={featured.description}
                 songImage={featured.coverImage}
                 artistName={featured.artistName}
+                streamingLinks={featured.streamingLinks}
               />
             ) : (
               <p className="rounded-2xl bg-[#201F18] p-8 font-body text-sm text-sand">

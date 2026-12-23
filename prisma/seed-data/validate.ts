@@ -1,4 +1,9 @@
 import { artistProfilePath, normalizeArtistSlug } from '../../lib/content/artist-url';
+import {
+  MUSIC_PLATFORM_FIELDS,
+  isHttpsUrl,
+  type StreamingLinkFields,
+} from '../../lib/content/streaming-links';
 import type { SeedData } from './types';
 
 const REQUIRED_MEDIA_CATEGORIES = ['News', 'Opinion', 'Culture'];
@@ -12,11 +17,14 @@ function assertUnique(values: string[], label: string): void {
   assert(duplicates.length === 0, `duplicate ${label}: ${duplicates.join(', ')}`);
 }
 
-function isHttpsUrl(value: string): boolean {
-  try {
-    return new URL(value).protocol === 'https:';
-  } catch {
-    return false;
+function assertStreamingLinks(links: StreamingLinkFields, label: string): void {
+  for (const platform of MUSIC_PLATFORM_FIELDS) {
+    const value = links[platform.field];
+    if (value === undefined || value === null) continue;
+    assert(
+      typeof value === 'string' && value.trim().length > 0 && isHttpsUrl(value.trim()),
+      `${label} has an invalid ${platform.field}`
+    );
   }
 }
 
@@ -40,6 +48,7 @@ export function validateSeedData(data: SeedData): void {
     assert(artist.genre.length > 0, `artist ${artist.name} needs at least one genre`);
     assert(isHttpsUrl(artist.profileImage), `artist ${artist.name} has an invalid profileImage`);
     assert(artist.bio.trim().length > 0, `artist ${artist.name} needs a bio`);
+    assertStreamingLinks(artist, `artist ${artist.name}`);
   }
 
   const artistProfileUrls = new Set(data.artists.map((artist) => artist.profileUrl));
@@ -60,6 +69,7 @@ export function validateSeedData(data: SeedData): void {
     assert(isHttpsUrl(track.audioUrl), `track ${track.title} has an invalid audioUrl`);
     assert(isHttpsUrl(track.coverImage), `track ${track.title} has an invalid coverImage`);
     assert(/^\d{2}:\d{2}$/.test(track.duration), `track ${track.title} duration must be mm:ss`);
+    assertStreamingLinks(track, `track ${track.title}`);
   }
 
   assertUnique(

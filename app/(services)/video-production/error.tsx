@@ -4,10 +4,10 @@ import { ErrorState } from '@/components/ui/ErrorState';
 
 export default function VideoProductionError({
   error,
-  reset,
+  retry,
 }: {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
 }) {
-  return <ErrorState error={error} reset={reset} title="Unable to load video showcase" />;
+  return <ErrorState error={error} retry={retry} title="Unable to load video showcase" />;
 }

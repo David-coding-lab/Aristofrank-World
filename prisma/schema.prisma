@@ -92,32 +92,50 @@ model Testimonial {
 }
 
 /// Represented talent. `genre` is stored as a JSON array of strings.
-/// `profileUrl` and `profileImage` replace `slug`/`imageUrl`.
+/// `profileUrl` and `profileImage` replace `slug`/`imageUrl`. The optional
+/// `*Url` streaming fields power the music-app buttons on the profile card.
 model Artist {
-  id          String   @id @default(cuid())
-  name        String
-  genre       Json
-  profileUrl  String   @unique
-  profileImage String
-  bio         String   @db.Text
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(cuid())
+  name            String
+  genre           Json
+  profileUrl      String   @unique
+  profileImage    String
+  bio             String   @db.Text
+  spotifyUrl      String?
+  appleMusicUrl   String?
+  boomplayUrl     String?
+  audiomackUrl    String?
+  youtubeMusicUrl String?
+  soundcloudUrl   String?
+  deezerUrl       String?
+  tidalUrl        String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@index([name])
 }
 
 /// Music tracks. `coverImage` replaces `coverUrl`; `artistProfileUrl`
-/// links to the artist's public profile page.
+/// links to the artist's public profile page. The optional `*Url` streaming
+/// fields power the music-app buttons on the featured production card.
 model Music {
-  id             String   @id @default(cuid())
-  title          String
-  description    String   @db.Text
-  audioUrl       String
-  coverImage     String
+  id               String   @id @default(cuid())
+  title            String
+  description      String   @db.Text
+  audioUrl         String
+  coverImage       String
   artistProfileUrl String
-  duration       String
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  duration         String
+  spotifyUrl       String?
+  appleMusicUrl    String?
+  boomplayUrl      String?
+  audiomackUrl     String?
+  youtubeMusicUrl  String?
+  soundcloudUrl    String?
+  deezerUrl        String?
+  tidalUrl         String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   @@index([title])
   @@index([createdAt])

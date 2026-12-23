@@ -1,25 +1,56 @@
 'use client';
 
+import { getUserFacingErrorMessage } from '@/lib/errors';
+
 interface ErrorStateProps {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: unknown;
+  reset?: () => void;
+  retry?: () => void;
   title?: string;
+  tone?: 'light' | 'dark';
 }
 
-export function ErrorState({ error, reset, title = 'Something went wrong' }: ErrorStateProps) {
+export function ErrorState({
+  error,
+  reset,
+  retry,
+  title = 'Something went wrong',
+  tone = 'light',
+}: ErrorStateProps) {
+  const isDark = tone === 'dark';
+  const handleRetry = retry ?? reset;
+
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center px-4 text-center">
-      <span className="material-symbols-outlined text-5xl text-error">error</span>
-      <h2 className="mt-4 text-2xl font-bold text-dark">{title}</h2>
-      <p className="mt-2 max-w-md text-dark/60">
-        {error.message || 'An unexpected error occurred. Please try again.'}
-      </p>
-      <button
-        onClick={reset}
-        className="mt-6 rounded-lg bg-primary px-6 py-3 font-medium text-white transition-colors hover:bg-primary/90"
+    <div
+      role="alert"
+      className="flex min-h-[50vh] w-full flex-col items-center justify-center px-4 py-12 text-center sm:px-6"
+    >
+      <span className="material-symbols-outlined text-5xl text-error" aria-hidden="true">
+        error
+      </span>
+      <h2 className={`mt-4 text-xl font-bold sm:text-2xl ${isDark ? 'text-white' : 'text-dark'}`}>
+        {title}
+      </h2>
+      <p
+        className={`mt-2 max-w-md text-sm sm:text-base ${
+          isDark ? 'text-white/70' : 'text-dark/60'
+        }`}
       >
-        Try again
-      </button>
+        {getUserFacingErrorMessage(error)}
+      </p>
+      {handleRetry && (
+        <button
+          type="button"
+          onClick={handleRetry}
+          className={`mt-6 min-h-[44px] w-full rounded-lg px-6 py-3 text-sm font-medium transition-colors sm:w-auto sm:text-base ${
+            isDark
+              ? 'bg-accent text-primary hover:bg-white'
+              : 'bg-primary text-white hover:bg-primary/90'
+          }`}
+        >
+          Try again
+        </button>
+      )}
     </div>
   );
 }

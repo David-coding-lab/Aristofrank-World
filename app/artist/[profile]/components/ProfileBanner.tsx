@@ -1,10 +1,13 @@
 import Image from 'next/image';
+import type { StreamingLink } from '@/lib/content/streaming-links';
+import { MusicPlatformLinks } from '@/components/features/music-production/MusicPlatformLinks';
 
 interface ProfileBannerProps {
   artistName: string;
   artistDescription: string;
   artistImage: string;
   artistSongStyle: string;
+  streamingLinks: StreamingLink[];
 }
 
 function ProfileBanner({
@@ -12,6 +15,7 @@ function ProfileBanner({
   artistDescription,
   artistImage,
   artistSongStyle,
+  streamingLinks,
 }: ProfileBannerProps) {
   return (
     <div className="flex w-full flex-col items-center gap-8 rounded-2xl bg-[#201F18] p-6 font-['Open_Sans'] sm:p-8 md:flex-row md:gap-14">
@@ -34,6 +38,13 @@ function ProfileBanner({
         <p className="mt-5 max-w-xl text-sm font-semibold leading-relaxed text-neutral-400 sm:mt-6 sm:text-base">
           {artistDescription}
         </p>
+
+        {streamingLinks.length > 0 && (
+          <div className="mt-6 sm:mt-7">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-sand">Listen on</p>
+            <MusicPlatformLinks links={streamingLinks} className="mt-3" />
+          </div>
+        )}
       </div>
     </div>
   );

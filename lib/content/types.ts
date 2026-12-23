@@ -1,3 +1,5 @@
+import type { StreamingLink } from './streaming-links';
+
 /** Serializable view models shared between Prisma queries and UI components. */
 
 export interface ArtistSummary {
@@ -10,6 +12,7 @@ export interface ArtistSummary {
 
 export interface ArtistDetail extends ArtistSummary {
   bio: string;
+  streamingLinks: StreamingLink[];
 }
 
 export interface MusicSummary {
@@ -21,6 +24,7 @@ export interface MusicSummary {
   artistProfileUrl: string;
   artistName: string;
   duration: string;
+  streamingLinks: StreamingLink[];
 }
 
 export interface EventSummary {

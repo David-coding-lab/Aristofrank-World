@@ -2,6 +2,7 @@ import 'server-only';
 
 import type { Prisma } from '@prisma/client';
 import { isDatabaseConfigured, prisma } from '@/lib/prisma';
+import { collectStreamingLinks, streamingLinkSelect } from './streaming-links';
 import type { MusicSummary } from './types';
 
 const musicSelect = {
@@ -12,6 +13,7 @@ const musicSelect = {
   coverImage: true,
   artistProfileUrl: true,
   duration: true,
+  ...streamingLinkSelect,
 } as const satisfies Prisma.MusicSelect;
 
 type MusicRow = Prisma.MusicGetPayload<{ select: typeof musicSelect }>;
@@ -34,8 +36,15 @@ async function withArtistNames(rows: MusicRow[]): Promise<MusicSummary[]> {
   const namesByProfileUrl = new Map(artists.map((artist) => [artist.profileUrl, artist.name]));
 
   return rows.map((row) => ({
-    ...row,
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    audioUrl: row.audioUrl,
+    coverImage: row.coverImage,
+    artistProfileUrl: row.artistProfileUrl,
     artistName: namesByProfileUrl.get(row.artistProfileUrl) ?? FALLBACK_ARTIST_NAME,
+    duration: row.duration,
+    streamingLinks: collectStreamingLinks(row),
   }));
 }
 

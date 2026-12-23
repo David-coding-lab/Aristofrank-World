@@ -2,12 +2,6 @@
 
 import { ErrorState } from '@/components/ui/ErrorState';
 
-export default function MusicError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  return <ErrorState error={error} reset={reset} />;
+export default function MusicError({ error, retry }: { error: unknown; retry: () => void }) {
+  return <ErrorState error={error} retry={retry} />;
 }

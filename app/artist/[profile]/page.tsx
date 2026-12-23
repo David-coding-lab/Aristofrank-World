@@ -61,6 +61,7 @@ export default async function ArtistProfilePage({ params }: ArtistProfilePagePro
           artistDescription={artist.bio}
           artistImage={artist.profileImage}
           artistSongStyle={artist.genre.join(', ')}
+          streamingLinks={artist.streamingLinks}
         />
       </main>
 

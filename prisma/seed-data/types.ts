@@ -1,4 +1,6 @@
-export interface ArtistSeed {
+import type { StreamingLinkFields } from '../../lib/content/streaming-links';
+
+export interface ArtistSeed extends StreamingLinkFields {
   id: string;
   name: string;
   genre: string[];
@@ -7,7 +9,7 @@ export interface ArtistSeed {
   bio: string;
 }
 
-export interface MusicSeed {
+export interface MusicSeed extends StreamingLinkFields {
   id: string;
   title: string;
   description: string;

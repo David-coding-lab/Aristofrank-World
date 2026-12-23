@@ -153,6 +153,24 @@ service rows keep the database aligned for future CMS use.
   Harvard Business Review, Rolling Stone, OkayAfrica); each card opens the source
   article.
 
+### Music platform links
+
+`Artist` and `Music` rows have optional `spotifyUrl`, `appleMusicUrl`,
+`boomplayUrl`, `audiomackUrl`, `youtubeMusicUrl`, `soundcloudUrl`, `deezerUrl`,
+and `tidalUrl` columns. When a column holds an `https://` URL, a matching music-app
+button is rendered automatically:
+
+- `Artist` links appear on the artist profile card, below the bio.
+- `Music` links appear as icon-only buttons on the `/music-production` featured
+  production card, after the Play Now and like buttons. On desktop they sit in one
+  horizontal row and each button expands from left to right on hover or keyboard
+  focus to reveal the platform name; on smaller screens they wrap as icons.
+
+Leave a column `NULL` to hide that platform. The demo seed fills all eight columns
+with platform search links for each fictional artist and track; replace them with
+real profile or release URLs (for example `https://open.spotify.com/artist/...`)
+when available. Invalid or non-HTTPS values are ignored by the UI.
+
 ## Brand
 
 - **Primary:** `#181711`
