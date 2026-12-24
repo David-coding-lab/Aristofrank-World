@@ -138,15 +138,35 @@ Implementation notes:
   only the grants the app calls: read-only catalogue tables, auth/session/token
   writes, insert-only `ContactInquiry`, and `MusicLike` select/insert/delete.
   `postgres` holds `ADMIN OPTION` on `app_runtime` solely to rotate its password.
-- `postgres` cannot modify `supabase_admin`'s default privileges. Existing
-  objects are locked down, and future Prisma migrations run as `postgres`, but
-  objects created in `public` by `supabase_admin` retain Supabase platform
-  defaults. Revoke those default grants through Supabase support/dashboard
-  administration, or disable the Supabase Data API for this project if it is not
-  used. Supabase-managed `auth`, `storage`, and `realtime` schemas remain
-  platform-governed and are not used by this app.
+- `postgres` cannot modify `supabase_admin`'s default privileges. Those defaults
+  only affect objects that `supabase_admin` creates in `public` (normally
+  extensions installed there); this project has all extensions in `extensions`
+  and no `supabase_admin`-owned objects in `public`. Future Prisma migrations
+  run as `postgres`, whose default grants have been revoked. Keep extensions out
+  of `public`. Because this app uses Prisma over a direct PostgreSQL connection
+  rather than Supabase client libraries, disable the Supabase Data API
+  (Dashboard → **Integrations → Data API** → **Overview** → **Enable Data API**
+  off; older dashboards: **Project Settings → API**). While it is disabled its
+  Settings tab is locked and no automatic-exposure change is needed; if you ever
+  re-enable it, first turn off automatic exposure for new tables/entities in
+  the Data API settings. If
+  `supabase_admin` ever owns a non-extension object in `public`, contact
+  Supabase Support. Supabase-managed `auth`, `storage`, and `realtime` schemas
+  remain platform-governed and are not used by this app.
 - RLS enablement is not automatic for tables added later. After adding a table
-  or changing what the app writes, update the hardening SQL and rerun it.
+  or changing what the app writes, update the hardening SQL and rerun it:
+  1. Add the new table and its exact operations to the grants section, and add
+     matching `app_runtime` RLS policies (`SELECT`/`INSERT`/`UPDATE`/`DELETE` as
+     needed). Existing read-only tables that gain writes need both the extra
+     grant and policy too.
+  2. Apply migrations first with `pnpm db:deploy`, then rerun
+     `psql "$DIRECT_URL" -v ON_ERROR_STOP=1 -f prisma/sql/database-hardening.sql`.
+     The script revokes all `app_runtime` grants and recreates only the listed
+     ones, so removing a grant or policy is also how access is taken away.
+  3. Verify every `public` table has `relrowsecurity` and
+     `relforcerowsecurity` true and that `app_runtime` has only the intended
+     table privileges. Never grant to `PUBLIC`, `anon`, or `authenticated`, and
+     keep `_prisma_migrations` ungranted.
 - Never use `pnpm db:push` or `pnpm db:setup` against a hardened production
   database; use migrations (`pnpm db:deploy`) and reseed with `DIRECT_URL` only
   when intended.

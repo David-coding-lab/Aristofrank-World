@@ -90,12 +90,18 @@ DENY`, a restrictive referrer policy, MIME sniffing protection, a limited permis
    emails are not spoofed or marked as spam.
 6. Run `pnpm db:deploy` before deploying code that uses new tables or columns.
 7. On Supabase, `postgres` cannot alter default privileges owned by
-   `supabase_admin`. Existing objects are locked down and Prisma migrations run as
-   `postgres`, but ask Supabase support/dashboard administration to revoke
-   `supabase_admin`'s default grants to `anon`/`authenticated` in `public`, or disable
-   the Supabase Data API for this project if it is not used. Supabase-managed `auth`,
-   `storage`, and `realtime` schemas remain platform-governed; restrict them in the
-   dashboard if those APIs are not needed.
+   `supabase_admin`. Those defaults apply only to objects `supabase_admin`
+   creates in `public` (normally extensions installed there); this project keeps
+   extensions in `extensions` and has no `supabase_admin`-owned objects in
+   `public`. Disable the Supabase Data API since it is not used (Dashboard →
+   **Integrations → Data API** → **Overview** → **Enable Data API** off; older
+   dashboards: **Project Settings → API**). While it is disabled its Settings
+   tab is locked and automatic-exposure changes are unnecessary; if you ever
+   re-enable it, first turn off automatic exposure for new tables/entities in
+   the Data API settings. If `supabase_admin` ever owns a
+   non-extension object in `public`, contact Supabase Support. Supabase-managed
+   `auth`, `storage`, and `realtime` schemas remain platform-governed; restrict
+   them in the dashboard if those APIs are not needed.
 8. Put the deployment behind a WAF or edge rate limiter. Application-level throttles
    stop credential stuffing and sign-up email abuse, but edge limiting is still the
    right place to absorb volumetric traffic.
