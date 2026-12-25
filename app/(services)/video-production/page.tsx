@@ -18,7 +18,7 @@ export const revalidate = 300;
 
 const SERVICES = [
   {
-    icon: '/ideabulb.png',
+    icon: '/Ideabulb.png',
     title: 'Concept Development',
     description:
       "We brainstorm and develop a powerful core idea that aligns with your brand's vision.",
@@ -149,21 +149,7 @@ async function VideoProduction() {
           </h2>
 
           {showcaseVideos.length > 0 ? (
-            <>
-              <VideoShowcase videos={showcaseVideos} />
-              <p className="mt-6 text-center font-['Open_Sans',sans-serif] text-xs leading-relaxed text-sand/70">
-                Showcase footage courtesy of{' '}
-                <a
-                  href="https://mixkit.co/license/#videoFree"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline decoration-sand/40 underline-offset-2 transition hover:text-accent"
-                >
-                  Mixkit
-                </a>{' '}
-                under its free stock video license.
-              </p>
-            </>
+            <VideoShowcase videos={showcaseVideos} />
           ) : (
             <p className="w-full rounded-2xl bg-[#201F18] px-6 py-8 text-center font-['Open_Sans',sans-serif] text-sm text-sand sm:text-base">
               No showcase videos have been published yet. Check back soon.

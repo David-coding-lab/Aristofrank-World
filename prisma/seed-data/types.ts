@@ -1,3 +1,4 @@
+import type { EventCategory } from '../../lib/content/event-categories';
 import type { StreamingLinkFields } from '../../lib/content/streaming-links';
 
 export interface ArtistSeed extends StreamingLinkFields {
@@ -36,6 +37,7 @@ export interface EventSeed {
   date: Date;
   description: string;
   location: string;
+  category: EventCategory;
   ticketPrice: number;
   availableTickets: number;
   coverImage: string;

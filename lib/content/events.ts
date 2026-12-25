@@ -14,6 +14,7 @@ export async function getEvents(): Promise<EventSummary[]> {
       date: true,
       description: true,
       location: true,
+      category: true,
       ticketPrice: true,
       availableTickets: true,
       coverImage: true,

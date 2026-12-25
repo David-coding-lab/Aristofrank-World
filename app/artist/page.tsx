@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/features/layout/SiteHeader';
 import { SiteFooter } from '@/components/features/layout/SiteFooter';
-import LoadMoreArtists from '@/components/features/artist/LoadMoreArtists';
+import { ArtistDirectory } from '@/components/features/artist/ArtistDirectory';
 import { LatestReleaseSection } from '@/components/features/artist/LatestReleaseSection';
 import CTASection from '@/components/ui/CTASection';
-import NavLinks from '@/components/ui/NavLinks';
 import { getArtists } from '@/lib/content/artists';
 import { getLatestRelease } from '@/lib/content/music';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -52,28 +51,22 @@ export default async function ArtistsPage() {
         >
           A curated roster of the icons represented by Aristofrank World.
         </p>
-
-        <div className="mt-10 mb-12 flex w-full justify-start sm:mt-12 sm:mb-16">
-          <NavLinks links={['All', 'Afrobeats', 'R&B', 'Hip-Hop']} defaultActive="All" />
-        </div>
       </section>
 
-      {latestRelease && (
-        <LatestReleaseSection
-          release={latestRelease.track}
-          headingId="latest-release-heading"
-          spotlighted={latestRelease.spotlighted}
-          showProfileLink
-          registerPlayerQueue
-          priorityImage
-          isSignedIn={Boolean(viewer)}
-          className="mx-auto mb-16 max-w-6xl px-4 sm:mb-20 sm:px-6"
-        />
-      )}
-
-      <div className="mb-20">
-        <LoadMoreArtists artists={artists} />
-      </div>
+      <ArtistDirectory artists={artists}>
+        {latestRelease && (
+          <LatestReleaseSection
+            release={latestRelease.track}
+            headingId="latest-release-heading"
+            spotlighted={latestRelease.spotlighted}
+            showProfileLink
+            registerPlayerQueue
+            priorityImage
+            isSignedIn={Boolean(viewer)}
+            className="mx-auto mb-16 max-w-6xl px-4 sm:mb-20 sm:px-6"
+          />
+        )}
+      </ArtistDirectory>
 
       <div>{<CTASection />}</div>
 

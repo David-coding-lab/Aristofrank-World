@@ -1,0 +1,122 @@
+ARISTOFRANK WORLD - WEBSITE CONTENT REQUEST
+==========================================
+
+Hello! Your website currently uses temporary demo content. To replace it
+with your real content, please fill in the blanks below and send this file
+back with your photos, logos, audio and video files.
+
+HOW TO RETURN IT
+- Type your answer after each colon (:).
+- Copy and paste each template for every item you have.
+- Write "N/A" if something does not apply.
+- Upload all files to one shared folder and paste the folder link at the end.
+- All links must start with https://
+- Only send content you own or have permission to use.
+- Images: high quality (at least 1200 pixels wide).
+- Music: send the MP3/M4A file itself (not a Spotify page link).
+- Videos: send an MP4 file or link, plus a separate thumbnail image.
+
+
+============================================================
+1. ARTISTS
+============================================================
+
+--- COPY THIS TEMPLATE FOR EACH ARTIST ---
+
+Artist name:
+Page address (optional, e.g. ayo-adebayo):
+Genres (e.g. Afrobeats, Afropop):
+Profile photo file:
+Short biography (2-4 sentences):
+Show on home page? (Yes/No - first 4 chosen appear on home page):
+Artist Spotlight? (Yes/No - only one artist can be chosen):
+Spotify link:
+Apple Music link:
+Boomplay link:
+Audiomack link:
+YouTube Music link:
+SoundCloud link:
+Deezer link:
+Tidal link:
+
+
+============================================================
+2. MUSIC (songs)
+============================================================
+
+--- COPY THIS TEMPLATE FOR EACH SONG ---
+
+Song title:
+Artist name (must match an artist from section 1):
+Short description:
+Audio file (MP3 or M4A):
+Cover image file:
+Song length (mm:ss, e.g. 04:12):
+Release date (YYYY-MM-DD):
+Streaming links (only the ones that exist - Spotify, Apple Music,
+Boomplay, Audiomack, YouTube Music, SoundCloud, Deezer, Tidal):
+
+
+============================================================
+3. TESTIMONIALS
+============================================================
+
+--- COPY THIS TEMPLATE FOR EACH TESTIMONIAL ---
+
+Client name:
+Role / Company (optional):
+Rating (1-5):
+Testimonial text:
+Permission to publish this quote? (Yes/No):
+
+
+============================================================
+4. EVENTS
+============================================================
+
+--- COPY THIS TEMPLATE FOR EACH EVENT ---
+
+Event title:
+Date and start time (e.g. 16 Jan 2027, 5:00 PM):
+Description:
+Venue and city:
+Category (Music, Masterclass or Experience):
+Ticket price in Naira (whole number, 0 if free):
+Tickets available (0 = sold out):
+Cover image file:
+Ticket purchase link (optional, if tickets are sold elsewhere):
+
+
+============================================================
+5. MEDIA / PRESS
+============================================================
+
+--- COPY THIS TEMPLATE FOR EACH ARTICLE ---
+
+Article title:
+Article link (https://):
+Category (News, Opinion or Culture):
+Thumbnail image file:
+
+
+============================================================
+6. VIDEOS (Video Production showcase)
+============================================================
+
+--- COPY THIS TEMPLATE FOR EACH VIDEO ---
+
+Video title:
+Thumbnail image file:
+Video file (MP4) or link:
+
+
+============================================================
+7. FILES
+============================================================
+
+Shared folder link with all files:
+List of files sent:
+Anything else we should know:
+
+Thank you! Once we receive everything, we will remove the demo content and
+load your real content.

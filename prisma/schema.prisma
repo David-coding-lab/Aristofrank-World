@@ -190,21 +190,29 @@ model Media {
   @@index([createdAt])
 }
 
+enum EventCategory {
+  MUSIC
+  MASTERCLASS
+  EXPERIENCE
+}
+
 /// Public events with ticketing info.
 model Event {
-  id               String   @id @default(cuid())
+  id               String        @id @default(cuid())
   title            String
   date             DateTime
-  description      String   @db.Text
+  description      String        @db.Text
   location         String
+  category         EventCategory @default(MUSIC)
   ticketPrice      Int
   availableTickets Int
   coverImage       String
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
   @@index([date])
   @@index([title])
+  @@index([category])
 }
 
 enum ContactInquiryStatus {

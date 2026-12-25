@@ -14,7 +14,6 @@ export const NAV_LINKS: NavLink[] = [
 
 export const MOBILE_MENU_LINKS: NavLink[] = [
   ...NAV_LINKS,
-  { label: 'Blogs', href: '/blogs' },
   { label: 'Contact Us', href: '/contact-us' },
 ];
 

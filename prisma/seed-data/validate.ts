@@ -1,3 +1,4 @@
+import { EVENT_CATEGORIES } from '../../lib/content/event-categories';
 import { artistProfilePath, normalizeArtistSlug } from '../../lib/content/artist-url';
 import {
   MUSIC_PLATFORM_FIELDS,
@@ -109,6 +110,10 @@ export function validateSeedData(data: SeedData): void {
     assert(
       event.date instanceof Date && !Number.isNaN(event.date.getTime()),
       `event ${event.title} has an invalid date`
+    );
+    assert(
+      EVENT_CATEGORIES.some((category) => category.value === event.category),
+      `event ${event.title} has an invalid category`
     );
     assert(isHttpsUrl(event.coverImage), `event ${event.title} has an invalid coverImage`);
     assert(event.ticketPrice >= 0, `event ${event.title} ticketPrice cannot be negative`);

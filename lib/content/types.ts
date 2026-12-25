@@ -1,3 +1,4 @@
+import type { EventCategory } from './event-categories';
 import type { StreamingLink } from './streaming-links';
 
 /** Serializable view models shared between Prisma queries and UI components. */
@@ -45,6 +46,7 @@ export interface EventSummary {
   date: string;
   description: string;
   location: string;
+  category: EventCategory;
   ticketPrice: number;
   availableTickets: number;
   coverImage: string;

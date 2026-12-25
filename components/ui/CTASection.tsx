@@ -16,7 +16,7 @@ function CTASection() {
       </p>
 
       <Link
-        href="/home"
+        href="/contact-us"
         className="mt-5 flex min-h-[44px] w-full max-w-xs items-center justify-center self-center rounded-[8px] bg-[#393628] px-8 text-secondary sm:w-auto"
       >
         Inquire Now

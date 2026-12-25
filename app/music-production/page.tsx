@@ -25,7 +25,8 @@ async function MusicProduction() {
     getArtists(),
   ]);
   const tracks = music.map(musicToPlayerTrack);
-  const featured = music[0] ?? null;
+  // Tracks are ordered oldest first, so the final entry is the newest release.
+  const featured = music[music.length - 1] ?? null;
 
   return (
     <div className="h-fit w-full bg-primary">
